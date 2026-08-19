@@ -88,4 +88,34 @@ This repository contains the code for a comprehensive Real Estate Marketplace Ap
 
 ---
 
+## AI Features Integration
+
+The application integrates Spring AI with OpenAI to provide intelligent features.
+
+### AI Endpoints
+
+All AI endpoints are secured under `/api/ai/**` and require a valid JWT passed in the `access_token` cookie:
+
+- `POST /api/ai/generate-description` - Generates a professional property description and features based on its details.
+- `POST /api/ai/analyze-document` - Performs AI-assisted analysis of deeds, contracts, or lease agreements.
+- `POST /api/ai/analyze-investment` - Computes deterministic investment metrics in Java (rental yield, ROI, price/sqft) and passes them to AI for market interpretation.
+- `POST /api/ai/compare-properties` - Compares multiple listings side-by-side.
+- `POST /api/ai/chat` - Interactive real estate AI assistant.
+
+### Setup and Environment Variables
+
+1. Add your OpenAI API key to the environment:
+   ```env
+   OPENAI_API_KEY=your-openai-api-key-here
+   ```
+2. Configure properties in `src/main/resources/application.properties`:
+   - `spring.ai.openai.api-key=${OPENAI_API_KEY}`
+   - `spring.ai.openai.chat.options.model=gpt-3.5-turbo`
+
+### AI Limitations & Disclaimers
+
+- **AI-Assisted Investment Analysis — Not Financial Advice**: AI investment recommendations and ratings are based on static calculations and estimates. Users should consult a certified financial advisor before making decisions.
+- **AI-assisted analysis — Final verification by Admin/Registrar**: AI does not declare documents legally valid or invalid. Final verification must be performed by human administrators or registrars.
+- **Graceful Fallback**: If the API key is missing, incorrect, or quota is exhausted, the backend falls back to deterministic local rule-based heuristics to ensure application uptime.
+
 
