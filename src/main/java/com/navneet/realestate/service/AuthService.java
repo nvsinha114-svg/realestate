@@ -1,7 +1,7 @@
 package com.navneet.realestate.service;
 
 import com.navneet.realestate.config.JwtTokenProvider;
-import com.aymen.realestate.dto.SignInResponse;
+import com.navneet.realestate.dto.SignInResponse;
 import com.navneet.realestate.model.User;
 import com.navneet.realestate.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;

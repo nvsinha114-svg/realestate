@@ -1,6 +1,6 @@
 package com.navneet.realestate.controller;
 
-import com.aymen.realestate.dto.*;
+import com.navneet.realestate.dto.SignInResponse;
 import com.navneet.realestate.dto.ApiResponse;
 import com.navneet.realestate.dto.GoogleAuthRequest;
 import com.navneet.realestate.dto.UserSigninRequest;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     @Autowired

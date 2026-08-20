@@ -1,4 +1,4 @@
-package com.aymen.realestate.dto;
+package com.navneet.realestate.dto;
 
 import com.navneet.realestate.model.User;
 import jakarta.servlet.http.Cookie;
