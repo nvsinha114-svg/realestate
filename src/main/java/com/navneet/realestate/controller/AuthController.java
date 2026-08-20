@@ -35,7 +35,7 @@ public class AuthController {
         SignInResponse signInResponse = authService.signIn(request.getEmail(), request.getPassword());
 
         if (signInResponse.success()) {
-            response.addCookie(signInResponse.cookie());
+            response.addHeader("Set-Cookie", signInResponse.cookie().toString());
             return ResponseEntity.ok(new ApiResponse(true, signInResponse.user(), null, "Authentication successful"));
         } else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiResponse(false, null, null, signInResponse.message()));
@@ -54,7 +54,7 @@ public class AuthController {
             );
 
             if (signInResponse.success()) {
-                response.addCookie(signInResponse.cookie());
+                response.addHeader("Set-Cookie", signInResponse.cookie().toString());
                 return ResponseEntity.ok(new ApiResponse(true, signInResponse.user(), null, "Authentication successful"));
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiResponse(false, null, null, signInResponse.message()));
