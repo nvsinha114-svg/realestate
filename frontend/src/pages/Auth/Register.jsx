@@ -175,7 +175,7 @@ const Register = () => {
 
             {/* STEP 1: REGISTRATION FORM */}
             {step === 'FORM' && (
-              <div className="animate-fadeIn space-y-5">
+              <div className="animate-fadeIn space-y-6">
                 <div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">Create Account</h2>
                   <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -190,53 +190,60 @@ const Register = () => {
                   </div>
                 )}
 
-                <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Username</label>
+                <form onSubmit={handleRegisterSubmit} className="space-y-5">
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                      Username
+                    </label>
                     <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
                       <input
                         type="text"
                         required
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder="johndoe"
-                        className="input-dark pl-10"
+                        className="input-dark pl-11"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</label>
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                      Email Address
+                    </label>
                     <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
                       <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="input-dark pl-10"
+                        className="input-dark pl-11"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Password</label>
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                      Password
+                    </label>
                     <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="input-dark pl-10 pr-10"
+                        className="input-dark pl-11 pr-11"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1 z-10 rounded-lg transition"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -246,7 +253,7 @@ const Register = () => {
                   <button
                     type="submit"
                     disabled={loadingState !== 'idle'}
-                    className="btn-cyan w-full py-3.5 text-xs sm:text-sm font-bold shadow-glow-cyan"
+                    className="btn-cyan w-full h-12 text-xs sm:text-sm font-bold shadow-glow-cyan"
                   >
                     {loadingState === 'submitting' ? (
                       <>
@@ -273,7 +280,7 @@ const Register = () => {
 
             {/* STEP 2: OTP VERIFICATION */}
             {step === 'OTP' && (
-              <div className="animate-fadeIn space-y-5">
+              <div className="animate-fadeIn space-y-6">
                 <div className="text-center space-y-2">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 mb-1">
                     <ShieldCheck className="h-6 w-6" />
@@ -299,7 +306,7 @@ const Register = () => {
                   </div>
                 )}
 
-                <form onSubmit={handleVerifyOtpSubmit} className="space-y-5">
+                <form onSubmit={handleVerifyOtpSubmit} className="space-y-6">
                   <OtpInput
                     value={otp}
                     onChange={(val) => {
@@ -314,7 +321,7 @@ const Register = () => {
                   <button
                     type="submit"
                     disabled={loadingState !== 'idle' || otp.length !== 6}
-                    className="btn-cyan w-full py-3.5 text-xs sm:text-sm font-bold shadow-glow-cyan"
+                    className="btn-cyan w-full h-12 text-xs sm:text-sm font-bold shadow-glow-cyan"
                   >
                     {loadingState === 'verifying' ? (
                       <>
@@ -330,7 +337,7 @@ const Register = () => {
                   </button>
                 </form>
 
-                <div className="flex flex-col items-center space-y-2 border-t border-slate-700/50 pt-3">
+                <div className="flex flex-col items-center space-y-2 border-t border-slate-700/50 pt-4">
                   {cooldown > 0 ? (
                     <p className="text-xs text-slate-400">
                       Didn't receive code?{' '}
