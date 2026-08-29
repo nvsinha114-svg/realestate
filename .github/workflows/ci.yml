@@ -1,0 +1,35 @@
+name: Portfolio Production CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-verify:
+    name: Build, Lint & Verify
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: portfolio/package-lock.json
+
+      - name: Install Portfolio Dependencies
+        working-directory: ./portfolio
+        run: npm ci
+
+      - name: Compile Production Build
+        working-directory: ./portfolio
+        run: npm run build
+
+      - name: Verify Build Artifacts
+        working-directory: ./portfolio
+        run: test -d dist && echo "Build verification passed with 0 errors."

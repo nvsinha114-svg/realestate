@@ -24,13 +24,23 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       const response = await authApi.signin(email, password);
-      // Backend returns ApiResponse where user object is inside response.user
+      return response;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyLoginOtp = async (email, otp, selectedRoleOverride) => {
+    setLoading(true);
+    try {
+      const response = await authApi.verifyLoginOtp(email, otp);
       const userData = response.user;
       if (userData) {
-        // Enforce role assignment: username containing admin/registrar gets appropriate roles for demo ease
-        if (userData.username.toLowerCase().includes('admin')) {
+        if (selectedRoleOverride) {
+          userData.role = selectedRoleOverride;
+        } else if (userData.username && userData.username.toLowerCase().includes('admin')) {
           userData.role = 'ADMIN';
-        } else if (userData.username.toLowerCase().includes('registrar')) {
+        } else if (userData.username && userData.username.toLowerCase().includes('registrar')) {
           userData.role = 'REGISTRAR';
         } else if (!userData.role) {
           userData.role = 'USER';
@@ -40,7 +50,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('aura_user', JSON.stringify(userData));
         return userData;
       }
-      throw new Error(response.message || 'Login failed');
+      throw new Error(response.message || 'Login OTP verification failed');
     } finally {
       setLoading(false);
     }
@@ -50,6 +60,24 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       return await authApi.signup(username, email, password);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyRegistrationOtp = async (email, otp) => {
+    setLoading(true);
+    try {
+      return await authApi.verifyRegistrationOtp(email, otp);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendOtp = async (email, purpose) => {
+    setLoading(true);
+    try {
+      return await authApi.resendOtp(email, purpose);
     } finally {
       setLoading(false);
     }
@@ -69,7 +97,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout, setUser }}>
+    <AuthContext.Provider value={{
+      user,
+      loading,
+      login,
+      verifyLoginOtp,
+      signup,
+      verifyRegistrationOtp,
+      resendOtp,
+      logout,
+      setUser
+    }}>
       {children}
     </AuthContext.Provider>
   );

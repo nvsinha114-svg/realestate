@@ -66,6 +66,36 @@ export const authApi = {
       body: JSON.stringify({ email, username, avatar }),
     });
     return handleResponse(response);
+  },
+
+  verifyRegistrationOtp: async (email, otp) => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/verify-registration-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, otp }),
+    });
+    return handleResponse(response);
+  },
+
+  verifyLoginOtp: async (email, otp) => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/verify-login-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, otp }),
+    });
+    return handleResponse(response);
+  },
+
+  resendOtp: async (email, purpose) => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, purpose }),
+    });
+    return handleResponse(response);
   }
 };
 
