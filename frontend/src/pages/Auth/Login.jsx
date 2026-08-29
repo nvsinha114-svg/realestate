@@ -19,7 +19,8 @@ import {
   Loader2,
   Building,
   TrendingUp,
-  Award
+  Award,
+  Check
 } from 'lucide-react';
 
 const Login = () => {
@@ -129,11 +130,51 @@ const Login = () => {
         <div className="w-full max-w-4xl rounded-3xl border border-slate-200/80 bg-white shadow-soft-lg grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           
           {/* Left Column: Form & OTP Controls */}
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
             
+            {/* Step Progress Bar */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center space-x-2">
+                <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                  step === 'FORM' ? 'bg-primary-600 text-white' : 'bg-emerald-500 text-white'
+                }`}>
+                  {step !== 'FORM' ? <Check className="h-3.5 w-3.5" /> : '1'}
+                </div>
+                <span className={`text-xs font-bold ${step === 'FORM' ? 'text-slate-900' : 'text-slate-500'}`}>
+                  Credentials
+                </span>
+              </div>
+
+              <span className="text-slate-300 text-xs">→</span>
+
+              <div className="flex items-center space-x-2">
+                <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                  step === 'OTP' ? 'bg-primary-600 text-white' : step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
+                }`}>
+                  {step === 'SUCCESS' ? <Check className="h-3.5 w-3.5" /> : '2'}
+                </div>
+                <span className={`text-xs font-bold ${step === 'OTP' ? 'text-slate-900' : 'text-slate-500'}`}>
+                  Verify OTP
+                </span>
+              </div>
+
+              <span className="text-slate-300 text-xs">→</span>
+
+              <div className="flex items-center space-x-2">
+                <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                  step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
+                }`}>
+                  3
+                </div>
+                <span className={`text-xs font-bold ${step === 'SUCCESS' ? 'text-slate-900' : 'text-slate-500'}`}>
+                  Complete
+                </span>
+              </div>
+            </div>
+
             {/* STEP 1: CREDENTIALS FORM */}
             {step === 'FORM' && (
-              <div className="animate-fadeIn space-y-6">
+              <div className="animate-fadeIn space-y-5">
                 <div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -187,8 +228,8 @@ const Login = () => {
                   </div>
 
                   {/* Demo Role Selector */}
-                  <div className="rounded-2xl bg-primary-50/50 p-3.5 border border-primary-100 space-y-1.5">
-                    <label className="flex items-center text-[11px] font-bold text-primary-700 tracking-wider uppercase">
+                  <div className="rounded-2xl bg-primary-50/50 p-3 border border-primary-100 space-y-1">
+                    <label className="flex items-center text-[10px] font-bold text-primary-700 tracking-wider uppercase">
                       <Sparkles className="mr-1.5 h-3.5 w-3.5 text-primary-500" />
                       Demo Role Override
                     </label>
@@ -222,7 +263,7 @@ const Login = () => {
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-slate-500 pt-2">
+                <p className="text-center text-xs text-slate-500 pt-1">
                   Don't have an account?{' '}
                   <Link to="/register" className="font-bold text-primary-600 hover:underline">
                     Create an account
@@ -233,9 +274,9 @@ const Login = () => {
 
             {/* STEP 2: OTP VERIFICATION */}
             {step === 'OTP' && (
-              <div className="animate-fadeIn space-y-6">
+              <div className="animate-fadeIn space-y-5">
                 <div className="text-center space-y-2">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 mb-2">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 mb-1">
                     <ShieldCheck className="h-6 w-6" />
                   </div>
                   <h2 className="text-2xl font-extrabold text-slate-900">Verify your email</h2>
@@ -246,20 +287,20 @@ const Login = () => {
                 </div>
 
                 {infoMessage && !error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-sky-50 p-3.5 text-xs text-sky-700 border border-sky-200">
+                  <div className="flex items-start space-x-2 rounded-2xl bg-sky-50 p-3 text-xs text-sky-700 border border-sky-200">
                     <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{infoMessage}</span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-50 p-3.5 text-xs text-rose-600 border border-rose-200 animate-shake">
+                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-50 p-3 text-xs text-rose-600 border border-rose-200 animate-shake">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleVerifyOtpSubmit} className="space-y-6">
+                <form onSubmit={handleVerifyOtpSubmit} className="space-y-5">
                   <OtpInput
                     value={otp}
                     onChange={(val) => {
@@ -290,11 +331,10 @@ const Login = () => {
                   </button>
                 </form>
 
-                {/* Resend & Back */}
-                <div className="flex flex-col items-center space-y-3 border-t border-slate-100 pt-4">
+                <div className="flex flex-col items-center space-y-2 border-t border-slate-100 pt-3">
                   {cooldown > 0 ? (
                     <p className="text-xs text-slate-500">
-                      Didn't receive the code?{' '}
+                      Didn't receive code?{' '}
                       <span className="font-bold text-slate-800">Resend in {cooldown}s</span>
                     </p>
                   ) : (
@@ -312,7 +352,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={handleBackToCredentials}
-                    className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-800 transition pt-1"
+                    className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-800 transition"
                   >
                     <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                     Change email
@@ -334,6 +374,8 @@ const Login = () => {
                 </div>
               </div>
             )}
+
+            <div />
           </div>
 
           {/* Right Column: Architectural Visual Card */}
@@ -367,7 +409,6 @@ const Login = () => {
               </div>
             </div>
 
-            {/* Bottom Quote Card */}
             <div className="relative z-10 rounded-2xl bg-white/10 backdrop-blur-md p-4 border border-white/10 mt-8">
               <p className="text-[11px] text-slate-200 leading-relaxed font-medium">
                 "The instant AI document scanning and yield rating saved us weeks during property due diligence."

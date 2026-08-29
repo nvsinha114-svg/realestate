@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Clock,
   Plus,
-  ArrowUpRight,
   Sparkles,
   TrendingUp,
   DollarSign,
@@ -33,7 +32,6 @@ const Dashboard = () => {
         const list = Array.isArray(data) ? data : data.listings || [];
         setListings(list);
 
-        // Filter favorite listings
         try {
           const savedFavs = JSON.parse(localStorage.getItem('aura_favorites') || '[]');
           if (Array.isArray(savedFavs)) {
@@ -41,7 +39,7 @@ const Dashboard = () => {
             setFavoriteListings(favs);
           }
         } catch (e) {
-          // Ignore parse errors
+          // Ignore storage errors
         }
       } catch (e) {
         console.error('Error fetching dashboard properties', e);
@@ -55,6 +53,9 @@ const Dashboard = () => {
   const totalProperties = listings.length;
   const verifiedProperties = listings.filter((l) => l.verificationStatus === 'Verified').length;
   const pendingProperties = listings.filter((l) => (l.verificationStatus || 'Pending Verification') === 'Pending Verification').length;
+
+  const verifiedPercent = totalProperties > 0 ? Math.round((verifiedProperties / totalProperties) * 100) : 0;
+  const pendingPercent = totalProperties > 0 ? Math.round((pendingProperties / totalProperties) * 100) : 0;
 
   const avgPrice = totalProperties > 0
     ? Math.round(listings.reduce((sum, l) => sum + (l.price || 0), 0) / totalProperties)
@@ -81,7 +82,7 @@ const Dashboard = () => {
         </button>
       </div>
 
-      {/* Analytics Grid */}
+      {/* Analytics Grid with Progress Fills */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Metric 1 */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
@@ -95,6 +96,9 @@ const Dashboard = () => {
             <span className="text-2xl font-extrabold text-slate-900">{totalProperties}</span>
             <p className="text-[11px] text-slate-400 mt-0.5">Active portfolio listings</p>
           </div>
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-primary-600 h-full rounded-full" style={{ width: '100%' }}></div>
+          </div>
         </div>
 
         {/* Metric 2 */}
@@ -107,7 +111,10 @@ const Dashboard = () => {
           </div>
           <div>
             <span className="text-2xl font-extrabold text-slate-900">{verifiedProperties}</span>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">Approved by Registrar</p>
+            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">{verifiedPercent}% Approved by Registrar</p>
+          </div>
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${verifiedPercent}%` }}></div>
           </div>
         </div>
 
@@ -121,7 +128,10 @@ const Dashboard = () => {
           </div>
           <div>
             <span className="text-2xl font-extrabold text-slate-900">{pendingProperties}</span>
-            <p className="text-[11px] text-amber-600 font-semibold mt-0.5">Awaiting legal document check</p>
+            <p className="text-[11px] text-amber-600 font-semibold mt-0.5">{pendingPercent}% Awaiting document check</p>
+          </div>
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-amber-500 h-full rounded-full" style={{ width: `${pendingPercent}%` }}></div>
           </div>
         </div>
 
@@ -136,6 +146,9 @@ const Dashboard = () => {
           <div>
             <span className="text-2xl font-extrabold text-slate-900">${avgPrice.toLocaleString()}</span>
             <p className="text-[11px] text-slate-400 mt-0.5">Average valuation price</p>
+          </div>
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-sky-500 h-full rounded-full" style={{ width: '85%' }}></div>
           </div>
         </div>
       </div>

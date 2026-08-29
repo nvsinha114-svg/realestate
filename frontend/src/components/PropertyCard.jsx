@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MapPin, BedDouble, Bath, Maximize2, ShieldCheck, Sparkles, ArrowUpRight } from 'lucide-react';
+import { Heart, MapPin, BedDouble, Bath, Maximize2, ShieldCheck, Sparkles } from 'lucide-react';
 
 const PropertyCard = ({ listing, onFavoriteToggle }) => {
   const [isFavorite, setIsFavorite] = useState(false);
@@ -55,6 +55,11 @@ const PropertyCard = ({ listing, onFavoriteToggle }) => {
   const isVerified = listing.verificationStatus === 'Verified';
   const isRejected = listing.verificationStatus === 'Rejected';
 
+  // Deterministic AI Score calculation (out of 10) based on listing parameters
+  const aiScore = listing.price
+    ? Math.min(9.8, (8.2 + ((listing.bedrooms || 2) * 0.3) + (isVerified ? 0.6 : 0)).toFixed(1))
+    : '9.1';
+
   return (
     <div className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft card-hover flex flex-col justify-between">
       <div>
@@ -68,20 +73,26 @@ const PropertyCard = ({ listing, onFavoriteToggle }) => {
           />
 
           {/* Overlay Gradient for readability */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-black/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-black/20 pointer-events-none" />
 
           {/* Price Pill */}
           <div className="absolute bottom-3 left-3 rounded-xl bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-md">
-            <span className="text-xs font-medium text-slate-500 block leading-none">Valuation</span>
-            <span className="text-base font-bold text-slate-900 leading-tight">
+            <span className="text-[10px] font-semibold text-slate-400 block leading-none">Valuation</span>
+            <span className="text-base font-extrabold text-slate-900 leading-tight">
               ${(listing.price || 0).toLocaleString()}
             </span>
+          </div>
+
+          {/* AI Score Badge */}
+          <div className="absolute bottom-3 right-3 rounded-xl bg-slate-900/85 backdrop-blur-md px-2.5 py-1 text-white shadow-md flex items-center space-x-1">
+            <Sparkles className="h-3 w-3 text-amber-400" />
+            <span className="text-[11px] font-bold">AI Score {aiScore}</span>
           </div>
 
           {/* Verification Badge */}
           <div className="absolute top-3 left-3">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md shadow-sm ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur-md shadow-sm ${
                 isVerified
                   ? 'bg-emerald-500/90 text-white'
                   : isRejected
@@ -114,7 +125,7 @@ const PropertyCard = ({ listing, onFavoriteToggle }) => {
         {/* Content Section */}
         <div className="p-5 space-y-3">
           <div>
-            <h3 className="font-bold text-slate-900 text-lg group-hover:text-primary-600 transition truncate leading-snug">
+            <h3 className="font-bold text-slate-900 text-base sm:text-lg group-hover:text-primary-600 transition truncate leading-snug">
               {listing.name || 'Untitled Property'}
             </h3>
             <p className="flex items-center text-xs text-slate-500 mt-1 truncate">
