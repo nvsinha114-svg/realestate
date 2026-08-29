@@ -3,42 +3,32 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* Architectural subtle grid pattern */
-  .bg-grid-pattern {
-    background-image: radial-gradient(rgba(14, 165, 233, 0.12) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  
-  .bg-grid-40px {
+  /* Dark Architectural 48px x 48px Grid Overlay */
+  .bg-grid-48px {
     background-image:
-      linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-    background-size: 40px 40px;
+      linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
-  .bg-grid-dark {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  /* Glassmorphism translucent floating surfaces */
-  .glass-card {
-    background: rgba(255, 255, 255, 0.78);
+  /* Dark Glassmorphism Surfaces */
+  .glass-card-dark {
+    background: rgba(15, 30, 48, 0.82);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.15);
   }
 
-  .glass-nav {
-    background: rgba(255, 255, 255, 0.85);
+  .glass-nav-dark {
+    background: rgba(7, 17, 31, 0.85);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
   }
 
-  /* Shimmer loading animation */
-  .shimmer {
-    background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  /* Dark Shimmer loading state */
+  .shimmer-dark {
+    background: linear-gradient(90deg, #0d1b2a 0%, #172a45 50%, #0d1b2a 100%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
@@ -130,20 +120,25 @@
   animation: floatGentle 4s ease-in-out 2s infinite;
 }
 
-/* Custom Button System */
-.btn-primary {
-  @apply inline-flex items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary-200 hover:bg-primary-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
+/* Custom Button System for Dark SaaS Theme */
+.btn-cyan {
+  @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-soft hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
 }
 
-.btn-secondary {
-  @apply inline-flex items-center justify-center rounded-xl border border-slate-200/80 bg-white/90 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white hover:border-slate-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
+.btn-dark-glass {
+  @apply inline-flex items-center justify-center rounded-xl border border-slate-700/60 bg-navy-900/80 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-navy-850 hover:border-slate-600 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
 }
 
-.btn-dark {
-  @apply inline-flex items-center justify-center rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-navy-800 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
+.btn-purple {
+  @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-soft hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
+}
+
+/* Input Fields for Dark Theme */
+.input-dark {
+  @apply w-full rounded-xl border border-slate-700/60 bg-navy-900/80 py-2.5 px-4 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20;
 }
 
 /* Card Hover Elevation */
 .card-hover {
-  @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-soft-lg;
+  @apply transition-all duration-300 hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-slate-600/60;
 }

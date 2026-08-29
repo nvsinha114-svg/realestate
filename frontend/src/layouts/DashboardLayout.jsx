@@ -36,45 +36,45 @@ const DashboardLayout = () => {
   return (
     <PageBackground variant={isAiPage ? 'ai' : 'default'}>
       {/* Top Header */}
-      <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200/80 glass-nav px-4 shadow-soft sm:px-8">
+      <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between glass-nav-dark px-4 shadow-soft sm:px-8">
         <div className="flex items-center space-x-4">
           {/* Mobile Menu Trigger */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 md:hidden"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 md:hidden"
           >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
           <Link to="/" className="flex items-center space-x-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-glow-cyan">
               <Home className="h-5 w-5" />
             </div>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              Aura<span className="text-primary-600">Real</span>
+            <span className="text-xl font-extrabold tracking-tight text-slate-100">
+              Aura<span className="text-cyan-400">Real</span>
             </span>
           </Link>
 
-          <span className="hidden h-5 w-[1px] bg-slate-200 md:block"></span>
-          <span className="hidden text-xs font-bold text-slate-600 md:block">{getViewTitle()}</span>
+          <span className="hidden h-5 w-[1px] bg-slate-800 md:block"></span>
+          <span className="hidden text-xs font-bold text-slate-400 md:block">{getViewTitle()}</span>
         </div>
 
         {/* User Context & Info */}
         <div className="flex items-center space-x-3">
-          <div className="hidden sm:flex items-center space-x-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700 border border-primary-100">
-            <Sparkles className="h-3.5 w-3.5 text-primary-500" />
+          <div className="hidden sm:flex items-center space-x-1.5 rounded-full bg-purple-500/20 px-3 py-1 text-xs font-bold text-purple-300 border border-purple-500/30">
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             <span>AI Credits Active</span>
           </div>
 
-          <div className="flex items-center space-x-2 border-l border-slate-200 pl-3">
+          <div className="flex items-center space-x-2 border-l border-slate-800 pl-3">
             <img
-              className="h-8 w-8 rounded-xl border border-slate-200 object-cover"
+              className="h-8 w-8 rounded-xl border border-slate-700 object-cover"
               src={user?.avatar || 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'}
               alt="Profile"
             />
             <span className="hidden text-xs text-slate-400 md:block font-medium">
-              Role: <span className="font-bold text-slate-800">{user?.role || 'USER'}</span>
+              Role: <span className="font-bold text-cyan-400">{user?.role || 'USER'}</span>
             </span>
           </div>
         </div>
@@ -86,17 +86,17 @@ const DashboardLayout = () => {
 
         {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-30 bg-black/30 md:hidden animate-fadeIn" onClick={() => setMobileMenuOpen(false)}>
-            <div className="w-64 h-full bg-white pt-20 px-4 flex flex-col justify-between" onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 z-30 bg-black/60 md:hidden animate-fadeIn" onClick={() => setMobileMenuOpen(false)}>
+            <div className="w-64 h-full bg-navy-950 pt-20 px-4 flex flex-col justify-between border-r border-slate-800" onClick={(e) => e.stopPropagation()}>
               <div className="space-y-1 text-xs font-semibold">
-                <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-50 rounded-xl text-slate-800 font-bold">Dashboard</Link>
-                <Link to="/dashboard/properties" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-50 rounded-xl text-slate-700">Properties Portal</Link>
-                <Link to="/dashboard/add-property" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-50 rounded-xl text-slate-700">Add Property</Link>
-                <Link to="/dashboard/ai-insights" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-50 rounded-xl text-primary-600 font-bold">AI Tools</Link>
-                <Link to="/dashboard/ai-assistant" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-50 rounded-xl text-slate-700">Chat Assistant</Link>
+                <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-800 rounded-xl text-slate-100 font-bold">Dashboard</Link>
+                <Link to="/dashboard/properties" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-800 rounded-xl text-slate-300">Properties Portal</Link>
+                <Link to="/dashboard/add-property" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-800 rounded-xl text-slate-300">Add Property</Link>
+                <Link to="/dashboard/ai-insights" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-800 rounded-xl text-purple-300 font-bold">AI Tools</Link>
+                <Link to="/dashboard/ai-assistant" onClick={() => setMobileMenuOpen(false)} className="block py-2.5 px-3.5 hover:bg-slate-800 rounded-xl text-slate-300">Chat Assistant</Link>
               </div>
-              <div className="border-t border-slate-100 py-4">
-                <button onClick={handleLogout} className="flex w-full items-center py-2.5 px-3.5 text-rose-600 rounded-xl hover:bg-rose-50 text-xs font-bold">
+              <div className="border-t border-slate-800 py-4">
+                <button onClick={handleLogout} className="flex w-full items-center py-2.5 px-3.5 text-rose-400 rounded-xl hover:bg-rose-500/10 text-xs font-bold">
                   <LogOut className="mr-3 h-4 w-4" /> Sign Out
                 </button>
               </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard,
@@ -7,99 +7,112 @@ import {
   PlusCircle,
   Sparkles,
   TrendingUp,
-  ArrowLeftRight,
   FileText,
+  ArrowLeftRight,
   FilePlus,
   MessageSquare,
-  ShieldAlert,
-  LogOut,
-  Home
+  ShieldCheck
 } from 'lucide-react';
 
 const Sidebar = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
-  };
-
-  const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  const mainLinks = [
+    { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Properties Portal', path: '/dashboard/properties', icon: Building },
-    { name: 'Add Property', path: '/dashboard/add-property', icon: PlusCircle },
-    { name: 'AI Suite Overview', path: '/dashboard/ai-insights', icon: Sparkles },
-    { name: 'Investment Analyzer', path: '/dashboard/investment-analyzer', icon: TrendingUp },
-    { name: 'Compare Properties', path: '/dashboard/compare', icon: ArrowLeftRight },
-    { name: 'Document Analysis', path: '/dashboard/document-analysis', icon: FileText },
-    { name: 'Description Writer', path: '/dashboard/description-generator', icon: FilePlus },
-    { name: 'AI Chat Copilot', path: '/dashboard/ai-assistant', icon: MessageSquare }
+    { name: 'List Property', path: '/dashboard/add-property', icon: PlusCircle },
   ];
 
-  const isAdmin = user && (user.role === 'ADMIN' || user.role === 'REGISTRAR');
+  const aiLinks = [
+    { name: 'AI Suite Overview', path: '/dashboard/ai-insights', icon: Sparkles, badge: 'Hub' },
+    { name: 'AI Chat Copilot', path: '/dashboard/ai-assistant', icon: MessageSquare },
+    { name: 'Investment Analyzer', path: '/dashboard/investment-analyzer', icon: TrendingUp },
+    { name: 'Document Analysis', path: '/dashboard/document-analysis', icon: FileText },
+    { name: 'Property Compare', path: '/dashboard/compare', icon: ArrowLeftRight },
+    { name: 'Description Writer', path: '/dashboard/description-generator', icon: FilePlus },
+  ];
+
+  const isAdminOrRegistrar = user && (user.role === 'ADMIN' || user.role === 'REGISTRAR');
 
   return (
-    <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-64 border-r border-slate-200/80 bg-white pt-16 md:block">
-      <div className="flex h-full flex-col justify-between p-3.5">
-        {/* Nav Items */}
-        <div className="space-y-1 overflow-y-auto pr-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === '/dashboard'}
-              className={({ isActive }) =>
-                `flex items-center rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-primary-50 text-primary-600 font-bold shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`
-              }
+    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-16 bottom-0 glass-nav-dark border-r border-slate-800/80 p-4 space-y-6 overflow-y-auto z-40">
+      
+      {/* Portfolio & Navigation Section */}
+      <div className="space-y-1">
+        <span className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">
+          Management
+        </span>
+        {mainLinks.map((link) => {
+          const isActive = location.pathname === link.path;
+          return (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                isActive
+                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+              }`}
             >
-              <item.icon className="mr-3 h-4 w-4 shrink-0" />
-              {item.name}
-            </NavLink>
-          ))}
-
-          {isAdmin && (
-            <NavLink
-              to="/dashboard/admin"
-              className={({ isActive }) =>
-                `flex items-center rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all mt-3 border-t border-slate-100 pt-3 ${
-                  isActive
-                    ? 'bg-amber-50 text-amber-700'
-                    : 'text-amber-700 hover:bg-amber-50/60'
-                }`
-              }
-            >
-              <ShieldAlert className="mr-3 h-4 w-4 shrink-0 text-amber-500" />
-              Verification (Admin)
-            </NavLink>
-          )}
-        </div>
-
-        {/* Bottom Actions */}
-        <div className="border-t border-slate-100 pt-3 space-y-1.5">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="flex w-full items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-          >
-            <Home className="mr-3 h-4 w-4 text-slate-400" />
-            Back to Marketplace
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
-          >
-            <LogOut className="mr-3 h-4 w-4 text-rose-400" />
-            Sign Out
-          </button>
-        </div>
+              <link.icon className={`h-4 w-4 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+              <span>{link.name}</span>
+            </Link>
+          );
+        })}
       </div>
+
+      {/* AI Intelligence Suite Section */}
+      <div className="space-y-1 pt-2 border-t border-slate-800/80">
+        <span className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-purple-400 block mb-2 flex items-center">
+          <Sparkles className="h-3 w-3 mr-1 text-purple-400" />
+          AI Copilot Intelligence
+        </span>
+        {aiLinks.map((link) => {
+          const isActive = location.pathname === link.path;
+          return (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                isActive
+                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+              }`}
+            >
+              <div className="flex items-center space-x-3">
+                <link.icon className={`h-4 w-4 ${isActive ? 'text-purple-300' : 'text-slate-400'}`} />
+                <span>{link.name}</span>
+              </div>
+              {link.badge && (
+                <span className="rounded-md bg-purple-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-purple-300 border border-purple-500/30">
+                  {link.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Admin / Registrar Audit Section */}
+      {isAdminOrRegistrar && (
+        <div className="space-y-1 pt-2 border-t border-slate-800/80">
+          <span className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block mb-2">
+            Verification Officer
+          </span>
+          <Link
+            to="/dashboard/admin"
+            className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              location.pathname === '/dashboard/admin'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-xs'
+                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <span>Verification Console</span>
+          </Link>
+        </div>
+      )}
     </aside>
   );
 };

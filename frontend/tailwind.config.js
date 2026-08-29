@@ -4,39 +4,50 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-        },
+        // Deep Dark Navy Base
         navy: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
+          950: '#07111F', // Deepest dark navy background
+          900: '#0D1B2A', // Dark surface background
+          850: '#112236', // Card surface
+          800: '#1B2E4B', // Elevated card surface
+          700: '#273E63', // Border color
+        },
+        // Accents
+        cyan: {
+          400: '#38BDF8', // Primary Cyan Accent
+          500: '#0EA5E9',
+        },
+        indigo: {
+          500: '#6366F1', // Secondary Indigo Accent
+        },
+        purple: {
+          500: '#8B5CF6', // AI Purple Accent
+        },
+        primary: {
+          50: '#F0F9FF',
+          100: '#E0F2FE',
+          200: '#BAE6FD',
+          300: '#7DD3FC',
+          400: '#38BDF8',
+          500: '#0EA5E9',
+          600: '#0284C7',
+          700: '#0369A1',
+          800: '#075985',
+          900: '#0C4A6E',
         }
       },
+      fontFamily: {
+        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+      },
       boxShadow: {
-        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
-        'soft-lg': '0 10px 30px -4px rgba(15, 23, 42, 0.08)',
-        'glass': '0 8px 32px 0 rgba(15, 23, 42, 0.06)',
+        'soft': '0 8px 30px rgba(0, 0, 0, 0.4)',
+        'soft-lg': '0 20px 40px rgba(0, 0, 0, 0.5)',
+        'glow-cyan': '0 0 25px rgba(56, 189, 248, 0.25)',
+        'glow-purple': '0 0 25px rgba(139, 92, 246, 0.25)',
       }
     },
   },

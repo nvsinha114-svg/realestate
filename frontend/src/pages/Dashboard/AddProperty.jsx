@@ -115,14 +115,14 @@ const AddProperty = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-8 animate-fadeIn">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">List New Property</h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">List New Property</h1>
+        <p className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">
           Add property details, upload photos, and include legal documents for AI validation.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300 border border-rose-500/30 animate-shake">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -131,39 +131,39 @@ const AddProperty = () => {
       <form onSubmit={handleSubmit} className="space-y-8">
         
         {/* Core Attributes */}
-        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
-            <PlusCircle className="mr-2 h-5 w-5 text-primary-500" />
+        <div className="rounded-3xl glass-card-dark p-6 sm:p-8 shadow-soft-lg space-y-6 border border-slate-700/50">
+          <h2 className="font-bold text-base text-slate-100 border-b border-slate-700/50 pb-3 flex items-center">
+            <PlusCircle className="mr-2 h-5 w-5 text-cyan-400" />
             Property Specifications
           </h2>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Property Title</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Property Title</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Modern Penthouse with Skyline View"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Property Address</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Property Address</label>
               <input
                 type="text"
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="e.g. 100 Ocean Drive, Miami, FL"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Price ($)</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Price ($)</label>
               <input
                 type="number"
                 required
@@ -171,12 +171,12 @@ const AddProperty = () => {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="e.g. 350000"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Square Footage (Sq Ft)</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Square Footage (Sq Ft)</label>
               <input
                 type="number"
                 required
@@ -184,12 +184,12 @@ const AddProperty = () => {
                 value={squareFootage}
                 onChange={(e) => setSquareFootage(e.target.value)}
                 placeholder="e.g. 1500"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Bedrooms</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Bedrooms</label>
               <input
                 type="number"
                 required
@@ -197,12 +197,12 @@ const AddProperty = () => {
                 value={bedrooms}
                 onChange={(e) => setBedrooms(e.target.value)}
                 placeholder="e.g. 3"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Bathrooms</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Bathrooms</label>
               <input
                 type="number"
                 required
@@ -210,58 +210,58 @@ const AddProperty = () => {
                 value={bathrooms}
                 onChange={(e) => setBathrooms(e.target.value)}
                 placeholder="e.g. 2"
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="input-dark"
               />
             </div>
 
             <div className="flex items-center space-x-6 py-2 sm:col-span-2">
-              <label className="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <label className="flex items-center space-x-2 text-xs font-bold text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={furnished}
                   onChange={(e) => setFurnished(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                  className="h-4 w-4 rounded border-slate-700 bg-navy-950 text-cyan-500 focus:ring-cyan-500/20"
                 />
                 <span>Fully Furnished</span>
               </label>
 
-              <label className="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <label className="flex items-center space-x-2 text-xs font-bold text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={parking}
                   onChange={(e) => setParking(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                  className="h-4 w-4 rounded border-slate-700 bg-navy-950 text-cyan-500 focus:ring-cyan-500/20"
                 />
                 <span>Dedicated Parking Space</span>
               </label>
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Description</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Description</label>
               <textarea
                 rows="4"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Enter details about property highlights, amenities, condition..."
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
+                className="input-dark py-3 px-4 resize-none"
               />
             </div>
           </div>
         </div>
 
         {/* Media Upload */}
-        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
-            <Image className="mr-2 h-5 w-5 text-primary-500" />
+        <div className="rounded-3xl glass-card-dark p-6 sm:p-8 shadow-soft-lg space-y-6 border border-slate-700/50">
+          <h2 className="font-bold text-base text-slate-100 border-b border-slate-700/50 pb-3 flex items-center">
+            <Image className="mr-2 h-5 w-5 text-cyan-400" />
             Media Gallery Upload
           </h2>
 
           <div className="space-y-4">
-            <label className="flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 hover:bg-white hover:border-primary-500 transition">
+            <label className="flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-navy-900/60 hover:bg-navy-900 hover:border-cyan-400 transition">
               <div className="flex flex-col items-center space-y-2 text-center p-4">
                 <Upload className="h-7 w-7 text-slate-400" />
-                <span className="text-xs sm:text-sm font-semibold text-slate-700">Drag & drop photos or click to browse</span>
-                <span className="text-[11px] text-slate-400">JPG, PNG, WEBP supported (Max 10MB)</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-200">Drag & drop photos or click to browse</span>
+                <span className="text-[11px] text-slate-500">JPG, PNG, WEBP supported (Max 10MB)</span>
               </div>
               <input
                 type="file"
@@ -273,7 +273,7 @@ const AddProperty = () => {
             </label>
 
             {uploading && (
-              <div className="flex items-center space-x-2 text-xs font-bold text-primary-600">
+              <div className="flex items-center space-x-2 text-xs font-bold text-cyan-400">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Uploading media files...</span>
               </div>
@@ -282,7 +282,7 @@ const AddProperty = () => {
             {imageUrls.length > 0 && (
               <div className="grid gap-4 grid-cols-2 sm:grid-cols-4 pt-2">
                 {imageUrls.map((url, idx) => (
-                  <div key={idx} className="group relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-200">
+                  <div key={idx} className="group relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-700">
                     <img src={url} alt="Uploaded" className="h-full w-full object-cover" />
                     <button
                       type="button"
@@ -292,14 +292,14 @@ const AddProperty = () => {
                       <X className="h-3.5 w-3.5" />
                     </button>
                     {idx === 0 ? (
-                      <span className="absolute bottom-2 left-2 rounded-md bg-primary-600 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs">
+                      <span className="absolute bottom-2 left-2 rounded-md bg-cyan-500 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs">
                         Cover Photo
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setAsCover(idx)}
-                        className="absolute bottom-2 left-2 rounded-md bg-white/90 backdrop-blur border border-slate-200 px-2 py-0.5 text-[9px] font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition hover:bg-white"
+                        className="absolute bottom-2 left-2 rounded-md bg-navy-950/90 backdrop-blur border border-slate-700 px-2 py-0.5 text-[9px] font-bold text-slate-300 opacity-0 group-hover:opacity-100 transition hover:bg-navy-900"
                       >
                         Set Cover
                       </button>
@@ -312,15 +312,15 @@ const AddProperty = () => {
         </div>
 
         {/* Legal Document */}
-        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
-            <FileText className="mr-2 h-5 w-5 text-primary-500" />
+        <div className="rounded-3xl glass-card-dark p-6 sm:p-8 shadow-soft-lg space-y-6 border border-slate-700/50">
+          <h2 className="font-bold text-base text-slate-100 border-b border-slate-700/50 pb-3 flex items-center">
+            <FileText className="mr-2 h-5 w-5 text-indigo-400" />
             Legal Document Text (Optional)
           </h2>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Document Representation</label>
-            <p className="text-xs text-slate-400">
+            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Document Representation</label>
+            <p className="text-xs text-slate-500">
               Paste deed, title certificate, or contract clauses to enable AI risk analysis scanning.
             </p>
             <textarea
@@ -328,7 +328,7 @@ const AddProperty = () => {
               value={documentText}
               onChange={(e) => setDocumentText(e.target.value)}
               placeholder="Paste contract terms, covenants, boundaries..."
-              className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs font-mono outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
+              className="input-dark py-3 px-4 font-mono resize-none"
             />
           </div>
         </div>
@@ -338,7 +338,7 @@ const AddProperty = () => {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary py-3.5 px-8 text-xs sm:text-sm font-bold shadow-lg shadow-primary-200"
+            className="btn-cyan py-3.5 px-8 text-xs sm:text-sm font-bold shadow-glow-cyan"
           >
             {loading ? (
               <>

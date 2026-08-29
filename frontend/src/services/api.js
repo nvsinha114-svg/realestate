@@ -1,25 +1,40 @@
 // Centralized API Service Layer
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const handleResponse = async (response) => {
   if (response.status === 401 || response.status === 403) {
     const text = await response.text();
-    const err = new Error(text || 'Unauthorized access');
+    let message = 'Authentication required: Please sign in to access AI tools and feature workspace.';
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed.message || parsed.error) {
+        message = parsed.message || parsed.error;
+      }
+    } catch (e) {
+      if (text && text.trim() && !text.includes('<!DOCTYPE')) {
+        message = text;
+      }
+    }
+    const err = new Error(message);
     err.status = response.status;
     throw err;
   }
 
   if (!response.ok) {
     const text = await response.text();
-    let errorMsg = 'An error occurred';
+    let errorMsg = `Server error (${response.status})`;
     try {
       const parsed = JSON.parse(text);
       errorMsg = parsed.message || parsed.error || errorMsg;
     } catch (e) {
-      errorMsg = text || errorMsg;
+      if (text && text.trim() && !text.includes('<!DOCTYPE')) {
+        errorMsg = text;
+      }
     }
-    throw new Error(errorMsg);
+    const err = new Error(errorMsg);
+    err.status = response.status;
+    throw err;
   }
 
   const contentType = response.headers.get('content-type');
@@ -99,15 +114,11 @@ export const authApi = {
   }
 };
 
-// Helper to extract listings from ApiResponse
-// Backend returns: { success, user, listings: [...], message }
-// For searchAndFilter, listings contains a nested array [[...]] — need to flatten
 const extractListings = (data) => {
   if (Array.isArray(data)) return data;
   if (!data) return [];
   const raw = data.listings || [];
 
-  // Flatten one level if nested (backend does List.of(array))
   if (raw.length === 1 && Array.isArray(raw[0])) {
     return raw[0];
   }
@@ -151,8 +162,6 @@ export const listingsApi = {
     });
 
     const data = await handleResponse(response);
-
-    // Returns ApiResponse with listings: [item]
     const items = data.listings || [];
     return items[0] || null;
   },
@@ -164,19 +173,11 @@ export const listingsApi = {
       params.append('searchTerm', filters.searchTerm);
     }
 
-    if (
-      filters.furnished !== undefined &&
-      filters.furnished !== null &&
-      filters.furnished !== ''
-    ) {
+    if (filters.furnished !== undefined && filters.furnished !== null && filters.furnished !== '') {
       params.append('furnished', filters.furnished);
     }
 
-    if (
-      filters.parking !== undefined &&
-      filters.parking !== null &&
-      filters.parking !== ''
-    ) {
+    if (filters.parking !== undefined && filters.parking !== null && filters.parking !== '') {
       params.append('parking', filters.parking);
     }
 
@@ -192,10 +193,7 @@ export const listingsApi = {
       params.append('limit', filters.limit);
     }
 
-    if (
-      filters.startIndex !== undefined &&
-      filters.startIndex !== null
-    ) {
+    if (filters.startIndex !== undefined && filters.startIndex !== null) {
       params.append('startIndex', filters.startIndex);
     }
 
@@ -209,15 +207,23 @@ export const listingsApi = {
 
     const data = await handleResponse(response);
     return extractListings(data);
+  },
+
+  verify: async (id, verificationData) => {
+    const response = await fetch(`${API_BASE_URL}/api/listings/verify/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(verificationData),
+    });
+    return handleResponse(response);
   }
 };
 
 export const mediaApi = {
   upload: async (file, listingId = null) => {
     const formData = new FormData();
-
     formData.append('file', file);
-
     if (listingId) {
       formData.append('listingId', listingId);
     }
@@ -254,73 +260,92 @@ export const mediaApi = {
 };
 
 export const aiApi = {
+  // POST /api/ai/generate-description -> AiDescriptionRequestDto: { listingId }
   generateDescription: async (data) => {
-    // data: { listingId } — service fetches listing internally
-    const response = await fetch(
-      `${API_BASE_URL}/api/ai/generate-description`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      }
-    );
+    const payload = typeof data === 'object' && data.listingId ? { listingId: Number(data.listingId) } : data;
+    const response = await fetch(`${API_BASE_URL}/api/ai/generate-description`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
 
     return handleResponse(response);
   },
 
+  // POST /api/ai/analyze-document -> AiDocumentAnalysisRequestDto: { documentText, documentType }
   analyzeDocument: async (data) => {
-    // data: { documentText, documentType }
-    const response = await fetch(
-      `${API_BASE_URL}/api/ai/analyze-document`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      }
-    );
+    const response = await fetch(`${API_BASE_URL}/api/ai/analyze-document`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        documentText: data.documentText || '',
+        documentType: data.documentType || 'Deed Certificate',
+      }),
+    });
 
     return handleResponse(response);
   },
 
+  // POST /api/ai/analyze-investment -> AiInvestmentAnalysisRequestDto: { listingId, estimatedMonthlyRent, squareFootage, annualOperatingExpenses }
   analyzeInvestment: async (data) => {
-    // data: { listingId, estimatedMonthlyRent, squareFootage, annualOperatingExpenses }
-    const response = await fetch(
-      `${API_BASE_URL}/api/ai/analyze-investment`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      }
-    );
+    const payload = {
+      listingId: Number(data.listingId),
+      estimatedMonthlyRent: parseFloat(data.estimatedMonthlyRent || 0),
+      squareFootage: parseFloat(data.squareFootage || 0),
+      annualOperatingExpenses: parseFloat(data.annualOperatingExpenses || 0),
+    };
+
+    const response = await fetch(`${API_BASE_URL}/api/ai/analyze-investment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
 
     return handleResponse(response);
   },
 
-  compareProperties: async (data) => {
-    // data: { listingIds: [...] }
-    const response = await fetch(
-      `${API_BASE_URL}/api/ai/compare-properties`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      }
-    );
+  // POST /api/ai/compare-properties -> AiPropertyComparisonRequestDto: { listingIds: [id1, id2] }
+  compareProperties: async (id1OrData, id2Optional) => {
+    let ids = [];
+    if (Array.isArray(id1OrData)) {
+      ids = id1OrData.map(Number);
+    } else if (typeof id1OrData === 'object' && id1OrData.listingIds) {
+      ids = id1OrData.listingIds.map(Number);
+    } else {
+      ids = [Number(id1OrData), Number(id2Optional)].filter(Boolean);
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/ai/compare-properties`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ listingIds: ids }),
+    });
 
     return handleResponse(response);
   },
 
+  // Alias for backward compatibility
+  compareListings: async (id1, id2) => {
+    return aiApi.compareProperties(id1, id2);
+  },
+
+  // POST /api/ai/chat -> AiChatRequestDto: { message, contextListingIds }
   chat: async (data) => {
-    // data: { message, contextListingIds: [...] }
+    const userMessage = typeof data === 'string' ? data : (data.message || data.prompt || '');
+    const contextIds = (data && data.contextListingIds) ? data.contextListingIds.map(Number) : [];
+
     const response = await fetch(`${API_BASE_URL}/api/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        message: userMessage,
+        contextListingIds: contextIds,
+      }),
     });
 
     return handleResponse(response);

@@ -12,7 +12,7 @@ const AiDocument = () => {
   const [docText, setDocText] = useState('');
   const [docType, setDocType] = useState('Deed Certificate');
 
-  // Results
+  // Response DTO: AiDocumentAnalysisResponseDto { analysisSummary, keyFindings, potentialRisks, verificationRequired, disclaimer }
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +45,7 @@ const AiDocument = () => {
   const handleAnalyze = async (e) => {
     e.preventDefault();
     if (!docText.trim()) {
-      setError('Please paste or select a document text to analyze.');
+      setError('Please paste or select document text to analyze.');
       return;
     }
 
@@ -54,6 +54,7 @@ const AiDocument = () => {
     setAnalysis(null);
 
     try {
+      // POST /api/ai/analyze-document -> AiDocumentAnalysisRequestDto: { documentText, documentType }
       const data = await aiApi.analyzeDocument({
         documentText: docText,
         documentType: docType,
@@ -69,37 +70,37 @@ const AiDocument = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-8 animate-fadeIn">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center">
-          <FileText className="mr-3 h-7 w-7 text-indigo-600" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight flex items-center">
+          <FileText className="mr-3 h-7 w-7 text-indigo-400" />
           AI Legal & Contract Reviewer
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+        <p className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">
           Scan deed certificates, titles, or lease covenants to identify risk flags and clause summaries.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300 border border-rose-500/30 animate-shake">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Input Panel */}
-      <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
-        <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
-          <Sparkles className="mr-2 h-5 w-5 text-indigo-500" />
+      <div className="rounded-3xl glass-card-dark p-6 sm:p-8 shadow-soft-lg space-y-6 border border-slate-700/50">
+        <h2 className="font-bold text-base text-slate-100 border-b border-slate-700/50 pb-3 flex items-center">
+          <Sparkles className="mr-2 h-5 w-5 text-indigo-400" />
           Document Details & Text Payload
         </h2>
 
         <form onSubmit={handleAnalyze} className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Load from Existing Property</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Load from Existing Property</label>
               <select
                 value={selectedId}
                 onChange={(e) => handleListingSelect(e.target.value)}
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-700 bg-navy-950 py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-slate-100 outline-none focus:border-indigo-400"
               >
                 <option value="">-- Custom Text Input --</option>
                 {listings.map((l) => (
@@ -111,11 +112,11 @@ const AiDocument = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Document Classification</label>
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Document Classification</label>
               <select
                 value={docType}
                 onChange={(e) => setDocType(e.target.value)}
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-700 bg-navy-950 py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-slate-100 outline-none focus:border-indigo-400"
               >
                 <option value="Deed Certificate">Deed Certificate / Title</option>
                 <option value="Lease Agreement">Lease Agreement</option>
@@ -126,21 +127,21 @@ const AiDocument = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Document Text Content</label>
+            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Document Text Content</label>
             <textarea
               rows="6"
               required
               value={docText}
               onChange={(e) => setDocText(e.target.value)}
               placeholder="Paste deed text, lease covenants, or legal clause excerpts here..."
-              className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs font-mono outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-none"
+              className="input-dark py-3 px-4 font-mono resize-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading || !docText.trim()}
-            className="btn-primary w-full py-3.5 text-xs sm:text-sm font-bold shadow-md shadow-indigo-200 bg-indigo-600 hover:bg-indigo-700"
+            className="btn-purple w-full py-3.5 text-xs sm:text-sm font-bold shadow-glow-purple"
           >
             {loading ? (
               <>
@@ -159,47 +160,68 @@ const AiDocument = () => {
 
       {/* Analysis Results Card */}
       {analysis && (
-        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6 border border-indigo-200/80 animate-slideUp">
-          <div className="flex items-center justify-between border-b border-slate-200/60 pb-4">
+        <div className="rounded-3xl glass-card-dark p-6 sm:p-8 shadow-soft-lg space-y-6 border border-indigo-500/30 animate-slideUp">
+          <div className="flex items-center justify-between border-b border-slate-700/50 pb-4">
             <div>
-              <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full uppercase tracking-wider">
-                Risk Score: {analysis.riskLevel || 'LOW'}
+              <span className="text-xs font-bold text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-full uppercase tracking-wider border border-indigo-500/30">
+                Audit Status: Complete
               </span>
-              <h3 className="text-xl font-extrabold text-slate-900 mt-2">Executive Summary</h3>
+              <h3 className="text-xl font-extrabold text-slate-100 mt-2">Executive Summary</h3>
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium bg-white/80 p-4 rounded-2xl border border-slate-200/60">
-            {analysis.summary}
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium bg-navy-900/80 p-4 rounded-2xl border border-slate-700/50">
+            {analysis.analysisSummary || 'Legal clause scanning completed successfully.'}
           </p>
 
-          {analysis.keyClauses && analysis.keyClauses.length > 0 && (
+          {/* Key Findings */}
+          {analysis.keyFindings && analysis.keyFindings.length > 0 && (
             <div className="space-y-3">
-              <h4 className="font-bold text-xs text-slate-400 uppercase tracking-wider">Identified Key Clauses</h4>
+              <h4 className="font-bold text-xs text-indigo-400 uppercase tracking-wider">Identified Key Findings</h4>
               <div className="space-y-2">
-                {analysis.keyClauses.map((clause, idx) => (
-                  <div key={idx} className="flex items-start space-x-3 rounded-xl bg-white/90 p-3 border border-slate-200/60 text-xs">
-                    <CheckCircle className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-                    <span className="text-slate-700 font-medium">{clause}</span>
+                {analysis.keyFindings.map((finding, idx) => (
+                  <div key={idx} className="flex items-start space-x-3 rounded-xl bg-navy-900/80 p-3 border border-slate-700/50 text-xs">
+                    <CheckCircle className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
+                    <span className="text-slate-200 font-medium">{finding}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {analysis.redFlags && analysis.redFlags.length > 0 && (
+          {/* Potential Risks */}
+          {analysis.potentialRisks && analysis.potentialRisks.length > 0 && (
             <div className="space-y-3">
-              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wider">Flagged Risks & Warnings</h4>
+              <h4 className="font-bold text-xs text-rose-400 uppercase tracking-wider">Flagged Risks & Potential Omissions</h4>
               <div className="space-y-2">
-                {analysis.redFlags.map((flag, idx) => (
-                  <div key={idx} className="flex items-start space-x-3 rounded-xl bg-rose-50/80 p-3 border border-rose-200 text-xs text-rose-700">
-                    <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                    <span className="font-medium">{flag}</span>
+                {analysis.potentialRisks.map((risk, idx) => (
+                  <div key={idx} className="flex items-start space-x-3 rounded-xl bg-rose-950/40 p-3 border border-rose-500/30 text-xs text-rose-300">
+                    <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+                    <span className="font-medium">{risk}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
+
+          {/* Verification Required */}
+          {analysis.verificationRequired && analysis.verificationRequired.length > 0 && (
+            <div className="space-y-3">
+              <h4 className="font-bold text-xs text-amber-400 uppercase tracking-wider">Verification Checklist</h4>
+              <div className="space-y-2">
+                {analysis.verificationRequired.map((item, idx) => (
+                  <div key={idx} className="flex items-start space-x-3 rounded-xl bg-amber-950/40 p-3 border border-amber-500/30 text-xs text-amber-300">
+                    <Info className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span className="font-medium">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="text-[11px] text-slate-500 italic text-center pt-2">
+            {analysis.disclaimer}
+          </div>
         </div>
       )}
     </div>

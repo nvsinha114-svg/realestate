@@ -111,19 +111,19 @@ const Properties = () => {
         {/* Header & Controls */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Properties Marketplace</h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Discover, filter, and inspect verified real estate listings.</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">Properties Marketplace</h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Discover, filter, and inspect verified real estate listings.</p>
           </div>
 
           {/* View Switcher */}
-          <div className="flex items-center space-x-2 glass-card p-1 rounded-xl shadow-xs shrink-0">
+          <div className="flex items-center space-x-2 glass-card-dark p-1 rounded-xl shadow-xs shrink-0 border border-slate-700/60">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === 'grid'
-                  ? 'bg-primary-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <Grid className="h-4 w-4" />
@@ -134,8 +134,8 @@ const Properties = () => {
               onClick={() => setViewMode('list')}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === 'list'
-                  ? 'bg-primary-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <List className="h-4 w-4" />
@@ -145,52 +145,52 @@ const Properties = () => {
         </div>
 
         {/* Filter Drawer Card */}
-        <div className="rounded-3xl glass-card p-5 shadow-soft space-y-4">
+        <div className="rounded-3xl glass-card-dark p-5 shadow-soft space-y-4 border border-slate-700/50">
           
           {/* Top Row Inputs */}
           <div className="grid gap-3 md:grid-cols-3">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 placeholder="Search title, description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                className="input-dark pl-10"
               />
             </div>
 
             <div className="relative">
-              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 placeholder="Filter by city, address..."
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                className="input-dark pl-10"
               />
             </div>
 
             <div className="relative">
-              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="number"
                 placeholder="Max Budget ($)..."
                 value={priceMax}
                 onChange={(e) => setPriceMax(e.target.value)}
-                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                className="input-dark pl-10"
               />
             </div>
           </div>
 
           {/* Secondary Filters */}
-          <div className="grid gap-3 grid-cols-2 md:grid-cols-5 border-t border-slate-200/60 pt-4">
+          <div className="grid gap-3 grid-cols-2 md:grid-cols-5 border-t border-slate-800/80 pt-4">
             <div>
               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bedrooms</label>
               <select
                 value={bedrooms}
                 onChange={(e) => setBedrooms(e.target.value)}
-                className="w-full mt-1.5 rounded-xl border border-slate-250/80 bg-white/90 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+                className="w-full mt-1.5 rounded-xl border border-slate-700 bg-navy-950 py-2 px-3 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
               >
                 <option value="">Any Bedrooms</option>
                 <option value="1">1 Bedroom</option>
@@ -205,7 +205,7 @@ const Properties = () => {
               <select
                 value={furnished}
                 onChange={(e) => setFurnished(e.target.value)}
-                className="w-full mt-1.5 rounded-xl border border-slate-250/80 bg-white/90 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+                className="w-full mt-1.5 rounded-xl border border-slate-700 bg-navy-950 py-2 px-3 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
               >
                 <option value="">Any</option>
                 <option value="true">Yes (Furnished)</option>
@@ -218,7 +218,7 @@ const Properties = () => {
               <select
                 value={parking}
                 onChange={(e) => setParking(e.target.value)}
-                className="w-full mt-1.5 rounded-xl border border-slate-250/80 bg-white/90 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+                className="w-full mt-1.5 rounded-xl border border-slate-700 bg-navy-950 py-2 px-3 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
               >
                 <option value="">Any</option>
                 <option value="true">Yes (Dedicated)</option>
@@ -231,7 +231,7 @@ const Properties = () => {
               <select
                 value={verificationStatus}
                 onChange={(e) => setVerificationStatus(e.target.value)}
-                className="w-full mt-1.5 rounded-xl border border-slate-250/80 bg-white/90 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+                className="w-full mt-1.5 rounded-xl border border-slate-700 bg-navy-950 py-2 px-3 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
               >
                 <option value="">Any Status</option>
                 <option value="Verified">Verified Only</option>
@@ -244,7 +244,7 @@ const Properties = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full mt-1.5 rounded-xl border border-slate-250/80 bg-white/90 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+                className="w-full mt-1.5 rounded-xl border border-slate-700 bg-navy-950 py-2 px-3 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
               >
                 <option value="createdAt">Newest First</option>
                 <option value="price">Price (Low to High)</option>
@@ -255,32 +255,32 @@ const Properties = () => {
 
           {/* Active Filter Chips */}
           {hasActiveFilters && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/60 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
               <span className="text-[11px] font-semibold text-slate-400">Active Filters:</span>
 
               {searchTerm && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 border border-primary-100">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
                   "{searchTerm}"
                   <button onClick={() => setSearchTerm('')}><X className="h-3 w-3" /></button>
                 </span>
               )}
 
               {location && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 border border-primary-100">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
                   Location: {location}
                   <button onClick={() => setLocation('')}><X className="h-3 w-3" /></button>
                 </span>
               )}
 
               {priceMax && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 border border-primary-100">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
                   Max ${priceMax}
                   <button onClick={() => setPriceMax('')}><X className="h-3 w-3" /></button>
                 </span>
               )}
 
               {bedrooms && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 border border-primary-100">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
                   {bedrooms} Beds
                   <button onClick={() => setBedrooms('')}><X className="h-3 w-3" /></button>
                 </span>
@@ -289,7 +289,7 @@ const Properties = () => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center text-xs font-bold text-slate-500 hover:text-slate-800 ml-auto"
+                className="inline-flex items-center text-xs font-bold text-slate-400 hover:text-slate-200 ml-auto"
               >
                 <RotateCcw className="mr-1 h-3.5 w-3.5" />
                 Reset All Filters
@@ -314,16 +314,16 @@ const Properties = () => {
             </div>
           )
         ) : filteredListings.length === 0 ? (
-          <div className="rounded-3xl glass-card py-20 text-center space-y-4 border border-dashed border-slate-300">
-            <Building2 className="mx-auto h-12 w-12 text-slate-300" />
+          <div className="rounded-3xl glass-card-dark py-20 text-center space-y-4 border border-dashed border-slate-700">
+            <Building2 className="mx-auto h-12 w-12 text-slate-600" />
             <div>
-              <h3 className="text-base font-bold text-slate-800">No matching properties found</h3>
-              <p className="text-xs text-slate-500 mt-1">Try adjusting your budget, location, or search parameters.</p>
+              <h3 className="text-base font-bold text-slate-200">No matching properties found</h3>
+              <p className="text-xs text-slate-400 mt-1">Try adjusting your budget, location, or search parameters.</p>
             </div>
             <button
               type="button"
               onClick={resetFilters}
-              className="btn-secondary py-2 px-5 text-xs font-bold"
+              className="btn-dark-glass py-2 px-5 text-xs font-bold"
             >
               Reset Filters
             </button>
@@ -335,7 +335,6 @@ const Properties = () => {
             ))}
           </div>
         ) : (
-          /* List View */
           <div className="space-y-4">
             {filteredListings.map((listing) => (
               <PropertyCard key={listing.id} listing={listing} />

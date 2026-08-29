@@ -128,46 +128,46 @@ const Login = () => {
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-4xl rounded-3xl glass-card shadow-soft-lg grid grid-cols-1 lg:grid-cols-12 overflow-hidden border border-white/70">
+        <div className="w-full max-w-4xl rounded-3xl glass-card-dark shadow-soft-lg grid grid-cols-1 lg:grid-cols-12 overflow-hidden border border-slate-700/60">
           
           {/* Left Column: Form & OTP Controls */}
           <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
             
             {/* Step Progress Bar */}
-            <div className="flex items-center justify-between border-b border-slate-200/60 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-700/50 pb-4">
               <div className="flex items-center space-x-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  step === 'FORM' ? 'bg-primary-600 text-white' : 'bg-emerald-500 text-white'
+                  step === 'FORM' ? 'bg-cyan-500 text-white' : 'bg-emerald-500 text-white'
                 }`}>
                   {step !== 'FORM' ? <Check className="h-3.5 w-3.5" /> : '1'}
                 </div>
-                <span className={`text-xs font-bold ${step === 'FORM' ? 'text-slate-900' : 'text-slate-500'}`}>
+                <span className={`text-xs font-bold ${step === 'FORM' ? 'text-slate-100' : 'text-slate-400'}`}>
                   Credentials
                 </span>
               </div>
 
-              <span className="text-slate-300 text-xs">→</span>
+              <span className="text-slate-600 text-xs">→</span>
 
               <div className="flex items-center space-x-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  step === 'OTP' ? 'bg-primary-600 text-white' : step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
+                  step === 'OTP' ? 'bg-cyan-500 text-white' : step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500'
                 }`}>
                   {step === 'SUCCESS' ? <Check className="h-3.5 w-3.5" /> : '2'}
                 </div>
-                <span className={`text-xs font-bold ${step === 'OTP' ? 'text-slate-900' : 'text-slate-500'}`}>
+                <span className={`text-xs font-bold ${step === 'OTP' ? 'text-slate-100' : 'text-slate-400'}`}>
                   Verify OTP
                 </span>
               </div>
 
-              <span className="text-slate-300 text-xs">→</span>
+              <span className="text-slate-600 text-xs">→</span>
 
               <div className="flex items-center space-x-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
+                  step === 'SUCCESS' ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500'
                 }`}>
                   3
                 </div>
-                <span className={`text-xs font-bold ${step === 'SUCCESS' ? 'text-slate-900' : 'text-slate-500'}`}>
+                <span className={`text-xs font-bold ${step === 'SUCCESS' ? 'text-slate-100' : 'text-slate-400'}`}>
                   Complete
                 </span>
               </div>
@@ -177,14 +177,14 @@ const Login = () => {
             {step === 'FORM' && (
               <div className="animate-fadeIn space-y-5">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">Welcome Back</h2>
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
                     Sign in to access your portfolio, listings, and AI tools.
                   </p>
                 </div>
 
                 {error && (
-                  <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+                  <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300 border border-rose-500/30 animate-shake">
                     <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
@@ -192,36 +192,36 @@ const Login = () => {
 
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Email Address</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</label>
                     <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                       <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                        className="input-dark pl-10"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Password</label>
                     <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 pl-10 pr-10 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                        className="input-dark pl-10 pr-10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -229,15 +229,15 @@ const Login = () => {
                   </div>
 
                   {/* Demo Role Selector */}
-                  <div className="rounded-2xl bg-primary-50/50 p-3 border border-primary-100 space-y-1">
-                    <label className="flex items-center text-[10px] font-bold text-primary-700 tracking-wider uppercase">
-                      <Sparkles className="mr-1.5 h-3.5 w-3.5 text-primary-500" />
+                  <div className="rounded-2xl bg-cyan-500/10 p-3 border border-cyan-500/20 space-y-1">
+                    <label className="flex items-center text-[10px] font-bold text-cyan-400 tracking-wider uppercase">
+                      <Sparkles className="mr-1.5 h-3.5 w-3.5 text-cyan-400" />
                       Demo Role Override
                     </label>
                     <select
                       value={selectedRole}
                       onChange={(e) => setSelectedRole(e.target.value)}
-                      className="w-full rounded-xl border border-primary-200 bg-white/90 py-1.5 px-3 text-xs font-semibold text-slate-700 outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-navy-950 py-1.5 px-3 text-xs font-semibold text-slate-200 outline-none"
                     >
                       <option value="USER">Standard User (Owner/Seller)</option>
                       <option value="REGISTRAR">Registrar (Verification Officer)</option>
@@ -248,7 +248,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={loadingState !== 'idle'}
-                    className="btn-primary w-full py-3.5 text-xs sm:text-sm font-bold shadow-md shadow-primary-200"
+                    className="btn-cyan w-full py-3.5 text-xs sm:text-sm font-bold shadow-glow-cyan"
                   >
                     {loadingState === 'submitting' ? (
                       <>
@@ -264,9 +264,9 @@ const Login = () => {
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-slate-500 pt-1">
+                <p className="text-center text-xs text-slate-400 pt-1">
                   Don't have an account?{' '}
-                  <Link to="/register" className="font-bold text-primary-600 hover:underline">
+                  <Link to="/register" className="font-bold text-cyan-400 hover:underline">
                     Create an account
                   </Link>
                 </p>
@@ -277,25 +277,25 @@ const Login = () => {
             {step === 'OTP' && (
               <div className="animate-fadeIn space-y-5">
                 <div className="text-center space-y-2">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 mb-1">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 mb-1">
                     <ShieldCheck className="h-6 w-6" />
                   </div>
-                  <h2 className="text-2xl font-extrabold text-slate-900">Verify your email</h2>
-                  <p className="text-xs text-slate-500">We've sent a 6-digit code to</p>
-                  <span className="inline-block rounded-full bg-slate-100 px-3.5 py-1 text-xs font-bold text-slate-800 border border-slate-200">
+                  <h2 className="text-2xl font-extrabold text-slate-100">Verify your email</h2>
+                  <p className="text-xs text-slate-400">We've sent a 6-digit code to</p>
+                  <span className="inline-block rounded-full bg-navy-900 px-3.5 py-1 text-xs font-bold text-cyan-400 border border-slate-700">
                     {maskEmail(email)}
                   </span>
                 </div>
 
                 {infoMessage && !error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-sky-50/90 p-3 text-xs text-sky-700 border border-sky-200">
-                    <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
+                  <div className="flex items-start space-x-2 rounded-2xl bg-cyan-500/10 p-3 text-xs text-cyan-300 border border-cyan-500/30">
+                    <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-cyan-400" />
                     <span>{infoMessage}</span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-50/90 p-3 text-xs text-rose-600 border border-rose-200 animate-shake">
+                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-950/60 p-3 text-xs text-rose-300 border border-rose-500/30 animate-shake">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
@@ -316,7 +316,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={loadingState !== 'idle' || otp.length !== 6}
-                    className="btn-primary w-full py-3.5 text-xs sm:text-sm font-bold shadow-md shadow-primary-200"
+                    className="btn-cyan w-full py-3.5 text-xs sm:text-sm font-bold shadow-glow-cyan"
                   >
                     {loadingState === 'verifying' ? (
                       <>
@@ -332,18 +332,18 @@ const Login = () => {
                   </button>
                 </form>
 
-                <div className="flex flex-col items-center space-y-2 border-t border-slate-200/60 pt-3">
+                <div className="flex flex-col items-center space-y-2 border-t border-slate-700/50 pt-3">
                   {cooldown > 0 ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       Didn't receive code?{' '}
-                      <span className="font-bold text-slate-800">Resend in {cooldown}s</span>
+                      <span className="font-bold text-slate-200">Resend in {cooldown}s</span>
                     </p>
                   ) : (
                     <button
                       type="button"
                       onClick={handleResendClick}
                       disabled={loadingState !== 'idle'}
-                      className="inline-flex items-center text-xs font-bold text-primary-600 hover:underline"
+                      className="inline-flex items-center text-xs font-bold text-cyan-400 hover:underline"
                     >
                       <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loadingState === 'resending' ? 'animate-spin' : ''}`} />
                       {loadingState === 'resending' ? 'Sending...' : 'Resend OTP'}
@@ -353,7 +353,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={handleBackToCredentials}
-                    className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-800 transition"
+                    className="inline-flex items-center text-xs font-medium text-slate-400 hover:text-slate-200 transition"
                   >
                     <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                     Change email
@@ -365,13 +365,13 @@ const Login = () => {
             {/* STEP 3: SUCCESS */}
             {step === 'SUCCESS' && (
               <div className="py-8 text-center space-y-4 animate-fadeIn">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 animate-bounce">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 animate-bounce">
                   <CheckCircle className="h-10 w-10" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900">✓ Verification Successful</h3>
-                <p className="text-xs text-slate-500">Signing you in to your dashboard...</p>
+                <h3 className="text-xl font-bold text-slate-100">✓ Verification Successful</h3>
+                <p className="text-xs text-slate-400">Signing you in to your dashboard...</p>
                 <div className="flex justify-center pt-2">
-                  <Loader2 className="h-6 w-6 text-primary-600 animate-spin" />
+                  <Loader2 className="h-6 w-6 text-cyan-400 animate-spin" />
                 </div>
               </div>
             )}
@@ -380,10 +380,10 @@ const Login = () => {
           </div>
 
           {/* Right Column: Architectural Visual Card */}
-          <div className="hidden lg:flex lg:col-span-5 bg-navy-900 text-white p-8 flex-col justify-between relative overflow-hidden bg-grid-dark">
+          <div className="hidden lg:flex lg:col-span-5 bg-navy-950 text-white p-8 flex-col justify-between relative overflow-hidden bg-grid-dark border-l border-slate-800">
             <div className="relative z-10 space-y-6">
               <div className="flex items-center space-x-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                   <Building className="h-5 w-5" />
                 </div>
                 <span className="text-lg font-bold tracking-tight">AuraReal AI</span>
@@ -393,25 +393,25 @@ const Login = () => {
                 <h3 className="text-2xl font-extrabold leading-snug">
                   Smart Real Estate Valuation & AI Risk Analysis.
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-400 leading-relaxed">
                   Join thousands of property sellers, buyers, and registrars managing listings with high precision.
                 </p>
               </div>
 
               <div className="space-y-3 pt-4 border-t border-slate-800 text-xs">
-                <div className="flex items-center space-x-3 text-slate-200">
+                <div className="flex items-center space-x-3 text-slate-300">
                   <TrendingUp className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span>Real-time ROI & Yield benchmarks</span>
                 </div>
-                <div className="flex items-center space-x-3 text-slate-200">
-                  <Award className="h-4 w-4 text-primary-400 shrink-0" />
+                <div className="flex items-center space-x-3 text-slate-300">
+                  <Award className="h-4 w-4 text-cyan-400 shrink-0" />
                   <span>Verified Registrar documentation check</span>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 rounded-2xl bg-white/10 backdrop-blur-md p-4 border border-white/10 mt-8">
-              <p className="text-[11px] text-slate-200 leading-relaxed font-medium">
+            <div className="relative z-10 rounded-2xl bg-slate-900/80 backdrop-blur-md p-4 border border-slate-800 mt-8">
+              <p className="text-[11px] text-slate-300 leading-relaxed font-medium">
                 "The instant AI document scanning and yield rating saved us weeks during property due diligence."
               </p>
             </div>
