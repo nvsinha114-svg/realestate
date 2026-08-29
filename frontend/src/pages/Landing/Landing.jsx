@@ -16,7 +16,8 @@ import {
   Building,
   DollarSign,
   ChevronRight,
-  CheckCircle2
+  CheckCircle2,
+  Home
 } from 'lucide-react';
 
 const Landing = () => {
