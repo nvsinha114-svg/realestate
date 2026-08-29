@@ -1,23 +1,38 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import Navbar from '../../components/Navbar';
+import PropertyCard from '../../components/PropertyCard';
+import { PropertyCardSkeleton, ListRowSkeleton } from '../../components/SkeletonLoader';
 import { listingsApi } from '../../services/api';
-import { Search, SlidersHorizontal, Grid, List, CheckCircle, Sparkles, AlertCircle } from 'lucide-react';
+import {
+  Search,
+  Grid,
+  List,
+  SlidersHorizontal,
+  RotateCcw,
+  Building2,
+  X,
+  MapPin,
+  DollarSign
+} from 'lucide-react';
 
 const Properties = () => {
+  const [searchParams] = useSearchParams();
+
   const [listings, setListings] = useState([]);
   const [filteredListings, setFilteredListings] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // View states
+
+  // View modes: 'grid' | 'list'
   const [viewMode, setViewMode] = useState('grid');
-  
+
   // Filter States
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('searchTerm') || '');
+  const [location, setLocation] = useState('');
+  const [priceMax, setPriceMax] = useState(searchParams.get('priceMax') || '');
+  const [bedrooms, setBedrooms] = useState('');
   const [furnished, setFurnished] = useState('');
   const [parking, setParking] = useState('');
-  const [location, setLocation] = useState('');
-  const [priceMax, setPriceMax] = useState('');
-  const [bedrooms, setBedrooms] = useState('');
   const [verificationStatus, setVerificationStatus] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
@@ -27,17 +42,17 @@ const Properties = () => {
     try {
       const apiFilters = {
         searchTerm,
-        furnished: furnished === 'true' ? true : (furnished === 'false' ? false : null),
-        parking: parking === 'true' ? true : (parking === 'false' ? false : null),
+        furnished: furnished === 'true' ? true : furnished === 'false' ? false : null,
+        parking: parking === 'true' ? true : parking === 'false' ? false : null,
         sort: sortBy,
-        order: sortOrder
+        order: sortOrder,
       };
-      
+
       const data = await listingsApi.getAll(apiFilters);
-      const list = Array.isArray(data) ? data : (data.listings || []);
+      const list = Array.isArray(data) ? data : data.listings || [];
       setListings(list);
     } catch (e) {
-      console.error('Error fetching listings', e);
+      console.error('Error fetching properties', e);
     } finally {
       setLoading(false);
     }
@@ -47,278 +62,286 @@ const Properties = () => {
     fetchListings();
   }, [searchTerm, furnished, parking, sortBy, sortOrder]);
 
-  // Apply frontend sub-filtering for advanced fields
+  // Frontend sub-filtering
   useEffect(() => {
     let result = [...listings];
 
     if (location) {
-      result = result.filter(l => l.address.toLowerCase().includes(location.toLowerCase()));
+      result = result.filter((l) => l.address.toLowerCase().includes(location.toLowerCase()));
     }
-    
+
     if (priceMax) {
-      result = result.filter(l => l.price <= parseFloat(priceMax));
+      result = result.filter((l) => l.price <= parseFloat(priceMax));
     }
-    
+
     if (bedrooms) {
-      result = result.filter(l => l.bedrooms === parseInt(bedrooms));
+      result = result.filter((l) => l.bedrooms === parseInt(bedrooms));
     }
 
     if (verificationStatus) {
-      result = result.filter(l => {
-        const status = l.verificationStatus || 'Pending Verification';
-        return status === verificationStatus;
-      });
+      result = result.filter((l) => (l.verificationStatus || 'Pending Verification') === verificationStatus);
     }
 
     setFilteredListings(result);
   }, [listings, location, priceMax, bedrooms, verificationStatus]);
 
+  const resetFilters = () => {
+    setSearchTerm('');
+    setLocation('');
+    setPriceMax('');
+    setBedrooms('');
+    setFurnished('');
+    setParking('');
+    setVerificationStatus('');
+    setSortBy('createdAt');
+    setSortOrder('desc');
+  };
+
+  const hasActiveFilters = Boolean(
+    searchTerm || location || priceMax || bedrooms || furnished !== '' || parking !== '' || verificationStatus
+  );
+
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header and Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Properties Portal</h2>
-          <p className="text-gray-500 text-sm">Discover and analyze verified real estate listings.</p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <button 
-            onClick={() => setViewMode('grid')}
-            className={`p-2 rounded-lg border ${viewMode === 'grid' ? 'bg-primary-50 border-primary-300 text-primary-600' : 'bg-white border-gray-200 text-gray-400'}`}
-          >
-            <Grid className="h-4 w-4" />
-          </button>
-          <button 
-            onClick={() => setViewMode('list')}
-            className={`p-2 rounded-lg border ${viewMode === 'list' ? 'bg-primary-50 border-primary-300 text-primary-600' : 'bg-white border-gray-200 text-gray-400'}`}
-          >
-            <List className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+      <Navbar />
 
-      {/* Filter panel */}
-      <div className="rounded-2xl border border-gray-150 bg-white p-5 shadow-sm space-y-4">
-        {/* Search */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search properties..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary-500"
-            />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex-1 w-full space-y-6">
+        
+        {/* Header & Controls */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Properties Marketplace</h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">Discover, filter, and inspect verified real estate listings.</p>
           </div>
+
+          {/* View Switcher */}
+          <div className="flex items-center space-x-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === 'grid'
+                  ? 'bg-primary-600 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Grid className="h-4 w-4" />
+              <span className="hidden sm:inline">Grid View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === 'list'
+                  ? 'bg-primary-600 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <List className="h-4 w-4" />
+              <span className="hidden sm:inline">List View</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Filter Drawer Card */}
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-4">
           
-          <input
-            type="text"
-            placeholder="Location filter..."
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 py-2.5 px-4 text-sm outline-none focus:border-primary-500"
-          />
-
-          <input
-            type="number"
-            placeholder="Max budget ($)..."
-            value={priceMax}
-            onChange={(e) => setPriceMax(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 py-2.5 px-4 text-sm outline-none focus:border-primary-500"
-          />
-        </div>
-
-        {/* Filters Grid */}
-        <div className="grid gap-4 grid-cols-2 md:grid-cols-5 border-t border-gray-100 pt-4">
-          <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase">Bedrooms</label>
-            <select
-              value={bedrooms}
-              onChange={(e) => setBedrooms(e.target.value)}
-              className="w-full mt-1.5 rounded-xl border border-gray-200 py-2 px-3 text-xs outline-none"
-            >
-              <option value="">Any Beds</option>
-              <option value="1">1 Bed</option>
-              <option value="2">2 Beds</option>
-              <option value="3">3 Beds</option>
-              <option value="4">4+ Beds</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase">Furnished</label>
-            <select
-              value={furnished}
-              onChange={(e) => setFurnished(e.target.value)}
-              className="w-full mt-1.5 rounded-xl border border-gray-200 py-2 px-3 text-xs outline-none"
-            >
-              <option value="">Any</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase">Parking</label>
-            <select
-              value={parking}
-              onChange={(e) => setParking(e.target.value)}
-              className="w-full mt-1.5 rounded-xl border border-gray-200 py-2 px-3 text-xs outline-none"
-            >
-              <option value="">Any</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase">Verification</label>
-            <select
-              value={verificationStatus}
-              onChange={(e) => setVerificationStatus(e.target.value)}
-              className="w-full mt-1.5 rounded-xl border border-gray-200 py-2 px-3 text-xs outline-none"
-            >
-              <option value="">Any Status</option>
-              <option value="Verified">Verified</option>
-              <option value="Pending Verification">Pending</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase">Sort By</label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="w-full mt-1.5 rounded-xl border border-gray-200 py-2 px-3 text-xs outline-none font-semibold text-gray-700"
-            >
-              <option value="createdAt">Newest Listed</option>
-              <option value="price">Price</option>
-              <option value="name">Property Name</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid of Results */}
-      {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse rounded-2xl border border-gray-100 bg-white p-4 shadow-sm h-72"></div>
-          ))}
-        </div>
-      ) : filteredListings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gray-200 bg-white py-16 text-center">
-          <p className="text-gray-500">No properties matched your search parameters.</p>
-          <button 
-            onClick={() => { setSearchTerm(''); setLocation(''); setPriceMax(''); setBedrooms(''); setFurnished(''); setParking(''); setVerificationStatus(''); }} 
-            className="mt-4 text-xs font-semibold text-primary-600 hover:text-primary-700"
-          >
-            Reset all filters
-          </button>
-        </div>
-      ) : viewMode === 'grid' ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredListings.map((listing) => (
-            <div key={listing.id} className="group overflow-hidden rounded-2xl border border-gray-150 bg-white shadow-sm hover:shadow-md transition">
-              <div className="relative h-48 overflow-hidden bg-gray-100">
-                <img
-                  src={(listing.imageUrls && listing.imageUrls[0]) || 'https://i.imgur.com/n6B1Fuw.jpg'}
-                  alt={listing.name}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-                <div className="absolute right-3 top-3 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-xs font-semibold text-gray-700">
-                  ${listing.price.toLocaleString()}
-                </div>
-                <div className="absolute left-3 top-3">
-                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                    listing.verificationStatus === 'Verified'
-                      ? 'bg-emerald-500/90 text-white'
-                      : listing.verificationStatus === 'Rejected'
-                        ? 'bg-red-500/90 text-white'
-                        : 'bg-amber-500/90 text-white'
-                  }`}>
-                    {listing.verificationStatus || 'Pending Verification'}
-                  </span>
-                </div>
-              </div>
-              <div className="p-5 space-y-4">
-                <div>
-                  <h4 className="font-bold text-gray-900 group-hover:text-primary-600 transition truncate">{listing.name}</h4>
-                  <p className="text-xs text-gray-500 truncate">{listing.address}</p>
-                </div>
-                <div className="flex justify-between border-t border-gray-50 pt-4 text-xs font-medium text-gray-500">
-                  <span>{listing.bedrooms} Beds</span>
-                  <span>{listing.bathrooms} Baths</span>
-                  <span>{listing.squareFootage ? `${listing.squareFootage} Sq Ft` : 'Est Size'}</span>
-                </div>
-                <div className="flex items-center gap-2 pt-2">
-                  <Link
-                    to={`/properties/${listing.id}`}
-                    className="flex-1 text-center rounded-xl bg-gray-50 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition"
-                  >
-                    View Details
-                  </Link>
-                  <Link
-                    to={`/dashboard/investment-analyzer?id=${listing.id}`}
-                    className="flex-1 text-center rounded-xl bg-primary-600 py-2.5 text-xs font-semibold text-white shadow-md shadow-primary-50/50 hover:bg-primary-700 transition"
-                  >
-                    AI Invest
-                  </Link>
-                </div>
-              </div>
+          {/* Top Row Inputs */}
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search title, description..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full rounded-xl border border-slate-250 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+              />
             </div>
-          ))}
-        </div>
-      ) : (
-        /* List View */
-        <div className="space-y-4">
-          {filteredListings.map((listing) => (
-            <div key={listing.id} className="group overflow-hidden rounded-2xl border border-gray-150 bg-white p-4 shadow-sm hover:shadow-md transition flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center space-x-4 truncate">
-                <img
-                  className="h-20 w-28 rounded-xl object-cover bg-gray-50 shrink-0"
-                  src={(listing.imageUrls && listing.imageUrls[0]) || 'https://i.imgur.com/n6B1Fuw.jpg'}
-                  alt={listing.name}
-                />
-                <div className="truncate space-y-1">
-                  <h4 className="font-bold text-gray-900 group-hover:text-primary-600 transition truncate">{listing.name}</h4>
-                  <p className="text-xs text-gray-500 truncate">{listing.address}</p>
-                  <div className="flex items-center space-x-3 text-xs text-gray-400">
-                    <span>{listing.bedrooms} Beds</span>
-                    <span>{listing.bathrooms} Baths</span>
-                    <span>{listing.squareFootage ? `${listing.squareFootage} SqFt` : ''}</span>
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                      listing.verificationStatus === 'Verified' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                    }`}>
-                      {listing.verificationStatus || 'Pending'}
-                    </span>
-                  </div>
-                </div>
-              </div>
 
-              <div className="flex items-center justify-between md:justify-end md:space-x-4 border-t border-gray-50 pt-3 md:border-t-0 md:pt-0 shrink-0">
-                <span className="text-lg font-bold text-gray-900">${listing.price.toLocaleString()}</span>
-                <div className="flex space-x-2">
-                  <Link
-                    to={`/properties/${listing.id}`}
-                    className="rounded-xl border border-gray-200 px-3.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition"
-                  >
-                    Details
-                  </Link>
-                  <Link
-                    to={`/dashboard/investment-analyzer?id=${listing.id}`}
-                    className="rounded-xl bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-700 shadow-md shadow-primary-50 transition"
-                  >
-                    AI Invest
-                  </Link>
-                </div>
-              </div>
+            <div className="relative">
+              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Filter by city, address..."
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full rounded-xl border border-slate-250 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+              />
             </div>
-          ))}
+
+            <div className="relative">
+              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="number"
+                placeholder="Max Budget ($)..."
+                value={priceMax}
+                onChange={(e) => setPriceMax(e.target.value)}
+                className="w-full rounded-xl border border-slate-250 py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+              />
+            </div>
+          </div>
+
+          {/* Secondary Filters */}
+          <div className="grid gap-3 grid-cols-2 md:grid-cols-5 border-t border-slate-100 pt-4">
+            <div>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bedrooms</label>
+              <select
+                value={bedrooms}
+                onChange={(e) => setBedrooms(e.target.value)}
+                className="w-full mt-1.5 rounded-xl border border-slate-250 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+              >
+                <option value="">Any Bedrooms</option>
+                <option value="1">1 Bedroom</option>
+                <option value="2">2 Bedrooms</option>
+                <option value="3">3 Bedrooms</option>
+                <option value="4">4+ Bedrooms</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Furnished</label>
+              <select
+                value={furnished}
+                onChange={(e) => setFurnished(e.target.value)}
+                className="w-full mt-1.5 rounded-xl border border-slate-250 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+              >
+                <option value="">Any</option>
+                <option value="true">Yes (Furnished)</option>
+                <option value="false">No (Unfurnished)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Parking</label>
+              <select
+                value={parking}
+                onChange={(e) => setParking(e.target.value)}
+                className="w-full mt-1.5 rounded-xl border border-slate-250 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+              >
+                <option value="">Any</option>
+                <option value="true">Yes (Dedicated)</option>
+                <option value="false">No</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Verification</label>
+              <select
+                value={verificationStatus}
+                onChange={(e) => setVerificationStatus(e.target.value)}
+                className="w-full mt-1.5 rounded-xl border border-slate-250 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+              >
+                <option value="">Any Status</option>
+                <option value="Verified">Verified Only</option>
+                <option value="Pending Verification">Pending</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sort Order</label>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="w-full mt-1.5 rounded-xl border border-slate-250 py-2 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-primary-500"
+              >
+                <option value="createdAt">Newest First</option>
+                <option value="price">Price (Low to High)</option>
+                <option value="name">Property Title</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Active Filter Chips */}
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+              <span className="text-[11px] font-semibold text-slate-400">Active Filters:</span>
+
+              {searchTerm && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                  "{searchTerm}"
+                  <button onClick={() => setSearchTerm('')}><X className="h-3 w-3" /></button>
+                </span>
+              )}
+
+              {location && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                  Location: {location}
+                  <button onClick={() => setLocation('')}><X className="h-3 w-3" /></button>
+                </span>
+              )}
+
+              {priceMax && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                  Max ${priceMax}
+                  <button onClick={() => setPriceMax('')}><X className="h-3 w-3" /></button>
+                </span>
+              )}
+
+              {bedrooms && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                  {bedrooms} Beds
+                  <button onClick={() => setBedrooms('')}><X className="h-3 w-3" /></button>
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center text-xs font-bold text-slate-500 hover:text-slate-800 ml-auto"
+              >
+                <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                Reset All Filters
+              </button>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Results Section */}
+        {loading ? (
+          viewMode === 'grid' ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <PropertyCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {[1, 2, 3, 4].map((i) => (
+                <ListRowSkeleton key={i} />
+              ))}
+            </div>
+          )
+        ) : filteredListings.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-slate-250 bg-white py-20 text-center space-y-4">
+            <Building2 className="mx-auto h-12 w-12 text-slate-300" />
+            <div>
+              <h3 className="text-base font-bold text-slate-800">No matching properties found</h3>
+              <p className="text-xs text-slate-500 mt-1">Try adjusting your budget, location, or search parameters.</p>
+            </div>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="btn-secondary py-2 px-5 text-xs font-bold"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : viewMode === 'grid' ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredListings.map((listing) => (
+              <PropertyCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          /* List View */
+          <div className="space-y-4">
+            {filteredListings.map((listing) => (
+              <PropertyCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 };

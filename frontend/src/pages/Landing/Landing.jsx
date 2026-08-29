@@ -1,19 +1,41 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
+import PropertyCard from '../../components/PropertyCard';
+import { PropertyCardSkeleton } from '../../components/SkeletonLoader';
 import { listingsApi } from '../../services/api';
-import { Sparkles, ArrowRight, ShieldCheck, TrendingUp, Search, Layers, FileSpreadsheet, Star } from 'lucide-react';
+import {
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  TrendingUp,
+  Search,
+  Layers,
+  FileSpreadsheet,
+  MapPin,
+  Building,
+  DollarSign,
+  ChevronRight,
+  CheckCircle2
+} from 'lucide-react';
 
 const Landing = () => {
   const [latestListings, setLatestListings] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Quick Hero Search Form State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [listingType, setListingType] = useState('BUY'); // 'BUY' | 'RENT'
+  const [propertyCategory, setPropertyCategory] = useState('');
+  const [maxBudget, setMaxBudget] = useState('');
+
+  const navigate = useNavigate();
+
   useEffect(() => {
     const fetchListings = async () => {
       try {
         const data = await listingsApi.getAll({ limit: 3 });
-        // The endpoint returns ApiResponse where listings are inside data.listings or the root array
-        const list = Array.isArray(data) ? data : (data.listings || []);
+        const list = Array.isArray(data) ? data : data.listings || [];
         setLatestListings(list);
       } catch (e) {
         console.error('Error loading latest listings', e);
@@ -24,246 +46,303 @@ const Landing = () => {
     fetchListings();
   }, []);
 
+  const handleHeroSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchQuery) params.append('searchTerm', searchQuery);
+    if (maxBudget) params.append('priceMax', maxBudget);
+    navigate(`/properties?${params.toString()}`);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 lg:py-32">
+      {/* 1. HERO SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50/50 to-slate-100/80 py-16 sm:py-24 lg:py-32 bg-grid-pattern">
+        {/* Subtle blur background accents */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-primary-100/40 blur-[120px] rounded-full pointer-events-none -z-10" />
+
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            {/* Hero text */}
-            <div className="space-y-8 text-center lg:text-left">
-              <div className="inline-flex items-center space-x-2 rounded-full bg-primary-50 px-4 py-1.5 text-sm font-semibold text-primary-600">
-                <Sparkles className="h-4 w-4" />
-                <span>The Future of Real Estate is AI-Assisted</span>
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            
+            {/* Left Hero Text Column */}
+            <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
+              <div className="inline-flex items-center space-x-2 rounded-full bg-primary-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary-700 border border-primary-100 shadow-sm animate-fadeIn">
+                <Sparkles className="h-4 w-4 text-primary-500" />
+                <span>Next-Gen AI Real Estate Marketplace</span>
               </div>
-              <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-6xl">
-                Find Your Property. <br />
-                <span className="bg-gradient-to-r from-primary-600 to-indigo-600 bg-clip-text text-transparent">
-                  Analyze Instantly.
+
+              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl lg:text-6xl leading-[1.15]">
+                Find a place you'll <br />
+                <span className="bg-gradient-to-r from-primary-600 via-indigo-600 to-navy-900 bg-clip-text text-transparent">
+                  love to call home.
                 </span>
               </h1>
-              <p className="text-lg text-gray-600">
-                AuraReal integrates deterministic financial algorithms with advanced AI models to provide precise property valuations, lease risk analysis, and market interpretations.
+
+              <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Discover verified properties, analyze real-time investment ROI, and review lease risk with deterministic financial algorithms and AI intelligence.
               </p>
-              <div className="flex flex-col space-y-3 sm:flex-row sm:justify-center sm:space-x-4 sm:space-y-0 lg:justify-start">
-                <Link
-                  to="/properties"
-                  className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-lg shadow-primary-200 hover:bg-primary-700 transition"
-                >
-                  Explore Properties
-                  <ArrowRight className="ml-2 h-5 w-5" />
+
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row sm:justify-center sm:space-x-4 space-y-3 sm:space-y-0 lg:justify-start">
+                <Link to="/properties" className="btn-primary py-3.5 px-7 shadow-lg shadow-primary-200">
+                  Explore Marketplace
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50 transition"
-                >
-                  Try AI Assistant
+                <Link to="/login" className="btn-secondary py-3.5 px-7">
+                  Try AI Copilot
                 </Link>
+              </div>
+
+              {/* Embedded Interactive Search Filter Bar */}
+              <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white/95 p-3 shadow-soft-lg backdrop-blur-md max-w-2xl mx-auto lg:mx-0">
+                {/* Buy / Rent Switcher */}
+                <div className="flex space-x-2 mb-3 border-b border-slate-100 pb-2.5 px-2">
+                  <button
+                    type="button"
+                    onClick={() => setListingType('BUY')}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
+                      listingType === 'BUY'
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    Buy Property
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setListingType('RENT')}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
+                      listingType === 'RENT'
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    Rent Property
+                  </button>
+                </div>
+
+                <form onSubmit={handleHeroSearch} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  {/* Location Input */}
+                  <div className="sm:col-span-5 relative">
+                    <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Location, neighborhood..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-xs sm:text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                    />
+                  </div>
+
+                  {/* Max Budget Input */}
+                  <div className="sm:col-span-4 relative">
+                    <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <input
+                      type="number"
+                      placeholder="Max Budget ($)"
+                      value={maxBudget}
+                      onChange={(e) => setMaxBudget(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-xs sm:text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                    />
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="sm:col-span-3">
+                    <button type="submit" className="btn-primary w-full py-2.5 text-xs font-bold">
+                      <Search className="mr-1.5 h-3.5 w-3.5" />
+                      Search
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
 
-            {/* Feature Mockup Card */}
-            <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-              <div className="relative rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-gray-50 pb-4">
+            {/* Right Glassmorphic Feature Preview Card */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-soft-lg backdrop-blur-xl">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div className="flex items-center space-x-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-inner">
                       <TrendingUp className="h-5 w-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-gray-900">Green Valley Villa</h4>
-                      <p className="text-xs text-gray-500">456 Ridge Road</p>
+                      <h4 className="font-bold text-slate-900 text-sm">Skyline Modern Villa</h4>
+                      <p className="text-xs text-slate-500">742 Ocean Drive, Bay Area</p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
                     Verified
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-4">
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <span className="block text-xs text-gray-500">Rental Yield</span>
-                      <span className="text-sm font-bold text-gray-800">6.24%</span>
+                <div className="mt-5 space-y-4">
+                  {/* Financial Metrics */}
+                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                    <div className="rounded-2xl bg-slate-50 p-3 border border-slate-150">
+                      <span className="block text-[11px] font-semibold text-slate-400">Rental Yield</span>
+                      <span className="text-sm sm:text-base font-bold text-slate-800 mt-0.5 block">6.4%</span>
                     </div>
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <span className="block text-xs text-gray-500">Est. ROI</span>
-                      <span className="text-sm font-bold text-gray-800">7.85%</span>
+                    <div className="rounded-2xl bg-slate-50 p-3 border border-slate-150">
+                      <span className="block text-[11px] font-semibold text-slate-400">Est. ROI</span>
+                      <span className="text-sm sm:text-base font-bold text-slate-800 mt-0.5 block">8.2%</span>
                     </div>
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <span className="block text-xs text-gray-500">Price/SqFt</span>
-                      <span className="text-sm font-bold text-gray-800">$245</span>
+                    <div className="rounded-2xl bg-slate-50 p-3 border border-slate-150">
+                      <span className="block text-[11px] font-semibold text-slate-400">Price/SqFt</span>
+                      <span className="text-sm sm:text-base font-bold text-slate-800 mt-0.5 block">$240</span>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-primary-100 bg-primary-50/30 p-4">
-                    <div className="flex items-center space-x-1.5 text-xs font-semibold text-primary-600 mb-1">
-                      <Sparkles className="h-3.5 w-3.5" />
+                  {/* AI Rating Callout */}
+                  <div className="rounded-2xl border border-primary-100 bg-primary-50/40 p-4 space-y-1.5">
+                    <div className="flex items-center space-x-1.5 text-xs font-bold text-primary-700">
+                      <Sparkles className="h-4 w-4 text-primary-500" />
                       <span>AI Investment Rating: BUY</span>
                     </div>
-                    <p className="text-xs text-gray-600 leading-relaxed">
-                      "Strong yield potential driven by low maintenance overhead and high local tenant demand. ROI exceeds neighborhood benchmark by 1.8%."
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      "High capital growth projection driven by localized low vacancies and 2.1% higher ROI than regional benchmarks."
                     </p>
                   </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* AI Tools Grid Section */}
-      <section className="py-20 bg-white">
+      {/* 2. AI TOOLS GRID SECTION */}
+      <section className="py-20 bg-white border-y border-slate-150">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Power Your Real Estate Goals with AI
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              Power Your Property Investments with AI
             </h2>
-            <p className="text-lg text-gray-600">
-              Our suite of AI services connects security filters with analysis pipelines to expedite risk assessment.
+            <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
+              Combine financial calculation models with intelligent NLP agents to optimize risk assessment.
             </p>
           </div>
 
-          <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Feature 1 */}
-            <div className="rounded-2xl border border-gray-100 bg-slate-50 p-6 space-y-4 hover:shadow-xl transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-500 text-white shadow-md shadow-primary-200">
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Tool 1 */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:shadow-soft-lg transition-all duration-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-md shadow-primary-200">
                 <TrendingUp className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Investment Analyzer</h3>
-              <p className="text-sm text-gray-600">
-                Run deterministic ROI, cashflow, and yield math in Java, with AI generating visual insights and ratings.
+              <h3 className="text-base font-bold text-slate-900">Investment Analyzer</h3>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Calculate ROI, cash flow metrics, and yield benchmarks with automated AI rating summaries.
               </p>
             </div>
-            {/* Feature 2 */}
-            <div className="rounded-2xl border border-gray-100 bg-slate-50 p-6 space-y-4 hover:shadow-xl transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500 text-white shadow-md shadow-indigo-200">
+
+            {/* Tool 2 */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:shadow-soft-lg transition-all duration-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
                 <FileSpreadsheet className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Document Reviewer</h3>
-              <p className="text-sm text-gray-600">
-                Scan leases, titles, and contracts instantly to flag omissions, summarize key clauses, and highlight risks.
+              <h3 className="text-base font-bold text-slate-900">Document Reviewer</h3>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Scan title deeds and lease terms to extract critical covenants, liabilities, and legal risks.
               </p>
             </div>
-            {/* Feature 3 */}
-            <div className="rounded-2xl border border-gray-100 bg-slate-50 p-6 space-y-4 hover:shadow-xl transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-200">
+
+            {/* Tool 3 */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:shadow-soft-lg transition-all duration-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-200">
                 <Layers className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Property Compare</h3>
-              <p className="text-sm text-gray-600">
-                Compare multiple listings side-by-side using key metrics, returning AI best-value recommendations.
+              <h3 className="text-base font-bold text-slate-900">Property Compare</h3>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Compare multiple target listings side-by-side to determine best value deals.
               </p>
             </div>
-            {/* Feature 4 */}
-            <div className="rounded-2xl border border-gray-100 bg-slate-50 p-6 space-y-4 hover:shadow-xl transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500 text-white shadow-md shadow-amber-200">
+
+            {/* Tool 4 */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:shadow-soft-lg transition-all duration-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-200">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Marketing Writer</h3>
-              <p className="text-sm text-gray-600">
-                Auto-generate descriptive copy, titles, and key property highlight bullet points with a single click.
+              <h3 className="text-base font-bold text-slate-900">Marketing Writer</h3>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Generate high-converting property descriptions, selling highlights, and titles with one click.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Property Grid Section */}
-      <section className="py-20">
+      {/* 3. LATEST PROPERTY LISTINGS */}
+      <section className="py-20 bg-slate-50">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-10">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-gray-900">Latest Property Listings</h2>
-              <p className="text-gray-500 mt-2">Explore available homes in high-growth neighborhoods.</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Featured Property Listings</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">Explore verified homes in prime growth locations.</p>
             </div>
-            <Link to="/properties" className="mt-4 sm:mt-0 inline-flex items-center text-sm font-semibold text-primary-600 hover:text-primary-700">
+            <Link
+              to="/properties"
+              className="mt-4 sm:mt-0 inline-flex items-center text-xs sm:text-sm font-bold text-primary-600 hover:text-primary-700 transition"
+            >
               View all listings
-              <ArrowRight className="ml-1.5 h-4 w-4" />
+              <ChevronRight className="ml-1 h-4 w-4" />
             </Link>
           </div>
 
           {loading ? (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="animate-pulse rounded-2xl bg-white p-4 shadow-sm border border-gray-100">
-                  <div className="h-48 rounded-xl bg-gray-200"></div>
-                  <div className="mt-4 h-6 w-3/4 rounded bg-gray-200"></div>
-                  <div className="mt-2 h-4 w-1/2 rounded bg-gray-200"></div>
-                  <div className="mt-4 h-8 rounded bg-gray-200"></div>
-                </div>
+                <PropertyCardSkeleton key={n} />
               ))}
             </div>
           ) : latestListings.length === 0 ? (
-            <div className="text-center py-12 rounded-3xl border border-dashed border-gray-200 bg-white">
-              <p className="text-gray-500">No properties listed yet.</p>
-              <Link to="/login" className="mt-4 inline-flex items-center text-sm font-semibold text-primary-600 hover:text-primary-700">
-                Log in and add a property
+            <div className="text-center py-16 rounded-3xl border border-dashed border-slate-250 bg-white">
+              <Building className="mx-auto h-10 w-10 text-slate-400 mb-2" />
+              <p className="text-slate-500 text-sm font-medium">No properties listed yet.</p>
+              <Link to="/login" className="mt-3 inline-flex items-center text-xs font-bold text-primary-600 hover:underline">
+                Sign in to add a property
               </Link>
             </div>
           ) : (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {latestListings.map((listing) => (
-                <div key={listing.id} className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-md transition">
-                  <div className="relative h-48 overflow-hidden bg-gray-100">
-                    <img
-                      src={(listing.imageUrls && listing.imageUrls[0]) || 'https://i.imgur.com/n6B1Fuw.jpg'}
-                      alt={listing.name}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute right-3 top-3 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-xs font-semibold text-gray-700">
-                      ${listing.price.toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="p-5 space-y-4">
-                    <div>
-                      <h4 className="font-bold text-gray-900 group-hover:text-primary-600 transition truncate">{listing.name}</h4>
-                      <p className="text-xs text-gray-500 truncate">{listing.address}</p>
-                    </div>
-                    <div className="flex justify-between border-t border-gray-50 pt-4 text-xs font-medium text-gray-500">
-                      <span>{listing.bedrooms} Beds</span>
-                      <span>{listing.bathrooms} Baths</span>
-                      <span>{listing.furnished ? 'Furnished' : 'Unfurnished'}</span>
-                    </div>
-                    <Link
-                      to={`/properties/${listing.id}`}
-                      className="block text-center rounded-xl bg-gray-50 py-2.5 text-sm font-semibold text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition"
-                    >
-                      View Details
-                    </Link>
-                  </div>
-                </div>
+                <PropertyCard key={listing.id} listing={listing} />
               ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* Trust & Safety Section */}
-      <section className="py-20 bg-slate-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-8">
-          <div className="flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
-              <ShieldCheck className="h-8 w-8" />
-            </div>
+      {/* 4. TRUST & SAFETY SECTION */}
+      <section className="py-20 bg-navy-900 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid-dark opacity-30 pointer-events-none"></div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-6 relative z-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <ShieldCheck className="h-8 w-8" />
           </div>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Human-in-the-Loop Verification</h2>
-          <p className="text-lg text-slate-300">
-            AuraReal ensures that all property documentation and legal status details are checked dynamically. AI functions perform initial scanning and risk summaries, but final approvals and verification status remain with authorized Registrar administrators.
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">Human-in-the-Loop Trust & Security</h2>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Every property document and legal title undergoes initial automated AI risk scanning, but official approval status remains strictly authenticated by accredited Registrar officers.
           </p>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 bg-white py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between">
-          <span className="text-sm text-gray-500">© 2026 AuraReal AI Platform. All rights reserved.</span>
-          <div className="flex space-x-6 mt-4 md:mt-0 text-sm text-gray-500">
-            <a href="#" className="hover:text-gray-900">Disclaimer</a>
-            <a href="#" className="hover:text-gray-900">Terms of Use</a>
-            <a href="#" className="hover:text-gray-900">Contact Support</a>
+      {/* 5. FOOTER */}
+      <footer className="border-t border-slate-200 bg-white py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-4 md:space-y-0">
+          <div className="flex items-center space-x-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-600 text-white">
+              <Home className="h-4 w-4" />
+            </div>
+            <span className="font-bold text-slate-800">AuraReal AI Marketplace</span>
+            <span>© 2026. All rights reserved.</span>
+          </div>
+
+          <div className="flex space-x-6">
+            <a href="#" className="hover:text-slate-900 transition">Legal Disclaimer</a>
+            <a href="#" className="hover:text-slate-900 transition">Terms of Service</a>
+            <a href="#" className="hover:text-slate-900 transition">Support & Contact</a>
           </div>
         </div>
       </footer>
