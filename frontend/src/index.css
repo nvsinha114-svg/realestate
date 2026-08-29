@@ -9,23 +9,31 @@
     background-size: 24px 24px;
   }
   
+  .bg-grid-40px {
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
   .bg-grid-dark {
     background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
-  /* Glassmorphism subtle cards */
+  /* Glassmorphism translucent floating surfaces */
   .glass-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
   }
 
   .glass-nav {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.7);
   }
 
   /* Shimmer loading animation */
@@ -128,7 +136,7 @@
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
+  @apply inline-flex items-center justify-center rounded-xl border border-slate-200/80 bg-white/90 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white hover:border-slate-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200;
 }
 
 .btn-dark {

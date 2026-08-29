@@ -65,7 +65,7 @@ const Dashboard = () => {
     <div className="space-y-8 animate-fadeIn">
       
       {/* Welcome Banner */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl bg-navy-900 p-6 sm:p-8 text-white shadow-soft-lg relative overflow-hidden bg-grid-dark">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl bg-navy-900 p-6 sm:p-8 text-white shadow-soft-lg relative overflow-hidden bg-grid-dark border border-white/10">
         <div className="space-y-1 relative z-10">
           <h1 className="text-xl sm:text-2xl font-extrabold">Welcome back, {user?.username || 'User'}! 👋</h1>
           <p className="text-xs sm:text-sm text-slate-300">
@@ -82,13 +82,13 @@ const Dashboard = () => {
         </button>
       </div>
 
-      {/* Analytics Grid with Progress Fills */}
+      {/* Analytics Grid with Floating Glass Panels & Progress Fills */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Metric 1 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
+        <div className="rounded-2xl glass-card p-5 shadow-soft space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-500">Total Properties</span>
-            <div className="rounded-xl bg-slate-100 p-2 text-slate-600">
+            <div className="rounded-xl bg-slate-100/90 p-2 text-slate-600">
               <Building className="h-5 w-5" />
             </div>
           </div>
@@ -96,13 +96,13 @@ const Dashboard = () => {
             <span className="text-2xl font-extrabold text-slate-900">{totalProperties}</span>
             <p className="text-[11px] text-slate-400 mt-0.5">Active portfolio listings</p>
           </div>
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-200/60 h-1.5 rounded-full overflow-hidden">
             <div className="bg-primary-600 h-full rounded-full" style={{ width: '100%' }}></div>
           </div>
         </div>
 
         {/* Metric 2 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
+        <div className="rounded-2xl glass-card p-5 shadow-soft space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-500">Verified Listings</span>
             <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
@@ -113,13 +113,13 @@ const Dashboard = () => {
             <span className="text-2xl font-extrabold text-slate-900">{verifiedProperties}</span>
             <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">{verifiedPercent}% Approved by Registrar</p>
           </div>
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-200/60 h-1.5 rounded-full overflow-hidden">
             <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${verifiedPercent}%` }}></div>
           </div>
         </div>
 
         {/* Metric 3 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
+        <div className="rounded-2xl glass-card p-5 shadow-soft space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-500">Pending Review</span>
             <div className="rounded-xl bg-amber-50 p-2 text-amber-600">
@@ -130,13 +130,13 @@ const Dashboard = () => {
             <span className="text-2xl font-extrabold text-slate-900">{pendingProperties}</span>
             <p className="text-[11px] text-amber-600 font-semibold mt-0.5">{pendingPercent}% Awaiting document check</p>
           </div>
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-200/60 h-1.5 rounded-full overflow-hidden">
             <div className="bg-amber-500 h-full rounded-full" style={{ width: `${pendingPercent}%` }}></div>
           </div>
         </div>
 
         {/* Metric 4 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
+        <div className="rounded-2xl glass-card p-5 shadow-soft space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-500">Avg Portfolio Price</span>
             <div className="rounded-xl bg-sky-50 p-2 text-sky-600">
@@ -147,7 +147,7 @@ const Dashboard = () => {
             <span className="text-2xl font-extrabold text-slate-900">${avgPrice.toLocaleString()}</span>
             <p className="text-[11px] text-slate-400 mt-0.5">Average valuation price</p>
           </div>
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-200/60 h-1.5 rounded-full overflow-hidden">
             <div className="bg-sky-500 h-full rounded-full" style={{ width: '85%' }}></div>
           </div>
         </div>
@@ -158,7 +158,7 @@ const Dashboard = () => {
         
         {/* Left 2/3 - Portfolio Listings */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-200/60 pb-3">
             <div className="flex space-x-3">
               <button
                 type="button"
@@ -197,7 +197,7 @@ const Dashboard = () => {
             </div>
           ) : activeTab === 'recent' ? (
             listings.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-250 bg-white py-12 text-center">
+              <div className="rounded-2xl glass-card py-12 text-center border border-dashed border-slate-300">
                 <p className="text-slate-500 text-xs font-medium">No properties in portfolio yet.</p>
                 <Link to="/dashboard/add-property" className="mt-2 inline-flex items-center text-xs font-bold text-primary-600 hover:underline">
                   Click here to add your first property listing
@@ -211,7 +211,7 @@ const Dashboard = () => {
               </div>
             )
           ) : favoriteListings.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-250 bg-white py-12 text-center">
+            <div className="rounded-2xl glass-card py-12 text-center border border-dashed border-slate-300">
               <Heart className="mx-auto h-8 w-8 text-slate-300 mb-2" />
               <p className="text-slate-500 text-xs font-medium">No saved favorite properties yet.</p>
               <Link to="/properties" className="mt-2 inline-flex items-center text-xs font-bold text-primary-600 hover:underline">
@@ -230,10 +230,10 @@ const Dashboard = () => {
         {/* Right 1/3 - Quick AI Tools Shortcuts */}
         <div className="space-y-4">
           <h3 className="text-base font-bold text-slate-900">AI Quick Actions</h3>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-3">
+          <div className="rounded-2xl glass-card p-5 shadow-soft space-y-3">
             <Link
               to="/dashboard/ai-assistant"
-              className="flex items-center space-x-3 rounded-xl border border-slate-100 p-3 hover:bg-primary-50/40 hover:border-primary-100 transition"
+              className="flex items-center space-x-3 rounded-xl border border-slate-200/60 bg-white/70 p-3 hover:bg-primary-50/50 hover:border-primary-200 transition"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-100 text-primary-600 shrink-0">
                 <MessageSquare className="h-4 w-4" />
@@ -246,7 +246,7 @@ const Dashboard = () => {
 
             <Link
               to="/dashboard/document-analysis"
-              className="flex items-center space-x-3 rounded-xl border border-slate-100 p-3 hover:bg-indigo-50/40 hover:border-indigo-100 transition"
+              className="flex items-center space-x-3 rounded-xl border border-slate-200/60 bg-white/70 p-3 hover:bg-indigo-50/50 hover:border-indigo-200 transition"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 shrink-0">
                 <FileText className="h-4 w-4" />
@@ -259,7 +259,7 @@ const Dashboard = () => {
 
             <Link
               to="/dashboard/investment-analyzer"
-              className="flex items-center space-x-3 rounded-xl border border-slate-100 p-3 hover:bg-emerald-50/40 hover:border-emerald-100 transition"
+              className="flex items-center space-x-3 rounded-xl border border-slate-200/60 bg-white/70 p-3 hover:bg-emerald-50/50 hover:border-emerald-200 transition"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 shrink-0">
                 <TrendingUp className="h-4 w-4" />

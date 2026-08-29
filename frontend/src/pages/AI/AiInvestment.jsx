@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { listingsApi, aiApi } from '../../services/api';
-import { Sparkles, TrendingUp, DollarSign, Award, ChevronDown, CheckCircle, XCircle } from 'lucide-react';
+import { Sparkles, TrendingUp, DollarSign, Award, ChevronDown, CheckCircle, XCircle, Loader2, AlertCircle } from 'lucide-react';
 
 const AiInvestment = () => {
   const [searchParams] = useSearchParams();
@@ -26,10 +26,20 @@ const AiInvestment = () => {
         const data = await listingsApi.getAll();
         const list = Array.isArray(data) ? data : (data.listings || []);
         setListings(list);
-        if (list.length > 0) {
-          const defaultId = targetId || list[0].id.toString();
-          setSelectedId(defaultId);
-          updateFormDefaults(list.find(l => l.id.toString() === defaultId) || list[0]);
+
+        if (targetId) {
+          const match = list.find((l) => l.id?.toString() === targetId);
+          if (match) {
+            setSelectedId(match.id.toString());
+            setRent(Math.round((match.price * 0.05) / 12).toString());
+            setExpenses(Math.round(match.price * 0.01).toString());
+            setSqft((match.squareFootage || 1500).toString());
+          }
+        } else if (list.length > 0) {
+          setSelectedId(list[0].id.toString());
+          setRent(Math.round((list[0].price * 0.05) / 12).toString());
+          setExpenses(Math.round(list[0].price * 0.01).toString());
+          setSqft((list[0].squareFootage || 1500).toString());
         }
       } catch (e) {
         setError('Error loading listings: ' + e.message);
@@ -38,185 +48,189 @@ const AiInvestment = () => {
     fetchListings();
   }, [targetId]);
 
-  const updateFormDefaults = (item) => {
-    if (!item) return;
-    setRent(Math.round(item.price * 0.05 / 12).toString());
-    setExpenses(Math.round(item.price * 0.01).toString());
-    setSqft((item.squareFootage || item.bedrooms * 300 + item.bathrooms * 150 + 200).toString());
+  const handleSelectChange = (idStr) => {
+    setSelectedId(idStr);
+    const match = listings.find((l) => l.id?.toString() === idStr);
+    if (match) {
+      setRent(Math.round((match.price * 0.05) / 12).toString());
+      setExpenses(Math.round(match.price * 0.01).toString());
+      setSqft((match.squareFootage || 1500).toString());
+    }
   };
 
-  const handleListingChange = (id) => {
-    setSelectedId(id);
-    const item = listings.find(l => l.id.toString() === id);
-    updateFormDefaults(item);
-    setAnalysis(null);
-  };
-
-  const runAnalysis = async () => {
+  const handleAnalyze = async (e) => {
+    e.preventDefault();
     if (!selectedId) return;
+
     setError('');
     setLoading(true);
+    setAnalysis(null);
+
     try {
       const data = await aiApi.analyzeInvestment({
-        listingId: parseInt(selectedId),
-        estimatedMonthlyRent: parseFloat(rent),
-        squareFootage: parseFloat(sqft),
-        annualOperatingExpenses: parseFloat(expenses)
+        listingId: selectedId,
+        estimatedMonthlyRent: parseFloat(rent) || 0,
+        squareFootage: parseFloat(sqft) || 1200,
+        annualOperatingExpenses: parseFloat(expenses) || 0,
       });
       setAnalysis(data);
     } catch (err) {
-      setError(err.message || 'Error executing investment analysis');
+      setError(err.message || 'Investment analysis failed.');
     } finally {
       setLoading(false);
     }
   };
 
-  const activeListing = listings.find(l => l.id.toString() === selectedId);
+  const selectedListing = listings.find((l) => l.id?.toString() === selectedId);
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="mx-auto max-w-4xl space-y-8 animate-fadeIn">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">AI Investment Viability</h2>
-        <p className="text-gray-500 text-sm">Analyze cash flows, ROI benchmarks, and neighborhood asset risk ratings.</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center">
+          <TrendingUp className="mr-3 h-7 w-7 text-emerald-600" />
+          AI Investment Analyzer
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+          Run deterministic JVM financial yield calculations combined with AI investment ratings.
+        </p>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-200">
-          {error}
+        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+          <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Select listing & input fields */}
-      <div className="rounded-3xl border border-gray-150 bg-white p-6 shadow-sm space-y-6">
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
-          <div className="space-y-1.5 md:col-span-2">
-            <label className="text-sm font-semibold text-gray-700">Select Target Listing</label>
+      {/* Input Form Panel */}
+      <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
+        <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
+          <Sparkles className="mr-2 h-5 w-5 text-primary-500" />
+          Select Property & Operating Assumptions
+        </h2>
+
+        <form onSubmit={handleAnalyze} className="space-y-6">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Select Property</label>
             <select
               value={selectedId}
-              onChange={(e) => handleListingChange(e.target.value)}
-              className="w-full rounded-xl border border-gray-250 py-3 px-4 text-sm outline-none focus:border-primary-500 font-semibold"
+              onChange={(e) => handleSelectChange(e.target.value)}
+              className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-primary-500"
             >
-              {listings.map(l => (
+              {listings.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.name} - ${l.price.toLocaleString()}
+                  {l.name} — ${(l.price || 0).toLocaleString()} ({l.address})
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-gray-700">Est Monthly Rent ($)</label>
-            <input
-              type="number"
-              value={rent}
-              onChange={(e) => setRent(e.target.value)}
-              className="w-full rounded-xl border border-gray-250 py-3 px-4 text-sm outline-none focus:border-primary-500"
-            />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Est Rent ($/mo)</label>
+              <input
+                type="number"
+                required
+                value={rent}
+                onChange={(e) => setRent(e.target.value)}
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 px-3.5 text-xs sm:text-sm outline-none focus:border-primary-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Est Expenses ($/yr)</label>
+              <input
+                type="number"
+                required
+                value={expenses}
+                onChange={(e) => setExpenses(e.target.value)}
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 px-3.5 text-xs sm:text-sm outline-none focus:border-primary-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Square Footage</label>
+              <input
+                type="number"
+                required
+                value={sqft}
+                onChange={(e) => setSqft(e.target.value)}
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 px-3.5 text-xs sm:text-sm outline-none focus:border-primary-500"
+              />
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-gray-700">Annual Expenses ($)</label>
-            <input
-              type="number"
-              value={expenses}
-              onChange={(e) => setExpenses(e.target.value)}
-              className="w-full rounded-xl border border-gray-250 py-3 px-4 text-sm outline-none focus:border-primary-500"
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-2">
           <button
-            onClick={runAnalysis}
+            type="submit"
             disabled={loading || !selectedId}
-            className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-md shadow-primary-200 hover:bg-primary-700 disabled:opacity-50 transition"
+            className="btn-primary w-full py-3.5 text-xs sm:text-sm font-bold shadow-md shadow-primary-200"
           >
-            {loading ? 'Evaluating Asset...' : 'Run Investment Screen'}
-            <TrendingUp className="ml-2 h-4 w-4" />
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Calculating Financial ROI & Ratings...
+              </>
+            ) : (
+              <>
+                Run AI Investment Analysis
+                <TrendingUp className="ml-2 h-4 w-4" />
+              </>
+            )}
           </button>
-        </div>
+        </form>
       </div>
 
-      {/* Analysis Results Display */}
+      {/* Analysis Results Card */}
       {analysis && (
-        <div className="grid gap-8 lg:grid-cols-3">
-          {/* Key Metrics Columns (Left 2/3) */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="grid gap-6 sm:grid-cols-3">
-              <div className="rounded-2xl border border-gray-150 bg-white p-5 shadow-sm space-y-2">
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider block">Rental Yield</span>
-                <span className="text-3xl font-black text-primary-600 block">{analysis.rentalYield}%</span>
-                <span className="text-[10px] text-gray-400 block">Benchmarks benchmarked: 5.5%</span>
-              </div>
-              <div className="rounded-2xl border border-gray-150 bg-white p-5 shadow-sm space-y-2">
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider block">Estimated ROI</span>
-                <span className="text-3xl font-black text-indigo-600 block">{analysis.estimatedRoi}%</span>
-                <span className="text-[10px] text-gray-400 block">Benchmark net yield: 4.8%</span>
-              </div>
-              <div className="rounded-2xl border border-gray-150 bg-white p-5 shadow-sm space-y-2">
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider block">Price per SqFt</span>
-                <span className="text-3xl font-black text-gray-800 block">${analysis.pricePerSqFt}</span>
-                <span className="text-[10px] text-gray-400 block">Total size: {sqft} SqFt</span>
-              </div>
+        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6 border border-emerald-200/80 animate-slideUp">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/60 pb-4">
+            <div>
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider">
+                Investment Rating: {analysis.investmentRating || 'BUY'}
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 mt-2">{selectedListing?.name}</h3>
             </div>
 
-            {/* AI Insights Narrative */}
-            <div className="rounded-3xl border border-gray-150 bg-white p-6 shadow-sm space-y-4">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center">
-                <Sparkles className="mr-2 h-5 w-5 text-primary-500" />
-                AI Investment Valuation Interpretation
-              </h3>
-              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{analysis.marketAnalysis}</p>
+            <div className="mt-3 sm:mt-0 text-right">
+              <span className="text-xs text-slate-400 block font-medium">Cap Rate Benchmark</span>
+              <span className="text-2xl font-extrabold text-slate-900">{analysis.rentalYield}%</span>
             </div>
           </div>
 
-          {/* Asset Rating Card & Recommendations (Right 1/3) */}
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-gray-150 bg-white p-6 shadow-sm space-y-6">
-              <div className="text-center space-y-2">
-                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Overall Rating</span>
-                <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border-4 text-xl font-black shadow-sm ${
-                  analysis.investmentRating === 'Buy' 
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-600'
-                    : 'border-amber-500 bg-amber-50 text-amber-600'
-                }`}>
-                  {analysis.investmentRating}
-                </div>
-              </div>
-
-              {/* Pros & Cons lists */}
-              <div className="space-y-4 border-t border-gray-100 pt-6">
-                <div>
-                  <h4 className="text-xs font-bold text-emerald-800 flex items-center mb-2">
-                    <CheckCircle className="mr-1.5 h-4 w-4 text-emerald-500" />
-                    Key Advantages
-                  </h4>
-                  <ul className="list-disc pl-5 text-xs text-gray-600 space-y-1">
-                    {analysis.pros?.map((pro, i) => <li key={i}>{pro}</li>)}
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-bold text-red-800 flex items-center mb-2">
-                    <XCircle className="mr-1.5 h-4 w-4 text-red-500" />
-                    Identified Pitfalls
-                  </h4>
-                  <ul className="list-disc pl-5 text-xs text-gray-600 space-y-1">
-                    {analysis.cons?.map((con, i) => <li key={i}>{con}</li>)}
-                  </ul>
-                </div>
-              </div>
+          {/* Metrics Row */}
+          <div className="grid gap-4 grid-cols-2 sm:grid-cols-4 text-center">
+            <div className="rounded-2xl bg-white/90 p-4 border border-slate-200/70 shadow-xs">
+              <span className="text-xs font-semibold text-slate-400 block">Rental Yield</span>
+              <span className="text-xl font-extrabold text-slate-900 mt-1 block">{analysis.rentalYield}%</span>
             </div>
-
-            {/* Disclaimer block */}
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/30 p-4 text-center">
-              <span className="block text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">
-                Mandatory Disclaimer
+            <div className="rounded-2xl bg-white/90 p-4 border border-slate-200/70 shadow-xs">
+              <span className="text-xs font-semibold text-slate-400 block">Estimated ROI</span>
+              <span className="text-xl font-extrabold text-slate-900 mt-1 block">{analysis.estimatedRoi}%</span>
+            </div>
+            <div className="rounded-2xl bg-white/90 p-4 border border-slate-200/70 shadow-xs">
+              <span className="text-xs font-semibold text-slate-400 block">Net Annual Cashflow</span>
+              <span className="text-xl font-extrabold text-emerald-600 mt-1 block">
+                ${((parseFloat(rent) * 12) - parseFloat(expenses)).toLocaleString()}
               </span>
-              <p className="text-[10px] text-amber-600 leading-relaxed">
-                {analysis.disclaimer}
-              </p>
             </div>
+            <div className="rounded-2xl bg-white/90 p-4 border border-slate-200/70 shadow-xs">
+              <span className="text-xs font-semibold text-slate-400 block">Price / SqFt</span>
+              <span className="text-xl font-extrabold text-slate-900 mt-1 block">
+                ${selectedListing ? Math.round(selectedListing.price / (parseFloat(sqft) || 1200)) : 0}
+              </span>
+            </div>
+          </div>
+
+          {/* Detailed Market Report */}
+          <div className="space-y-3 pt-2">
+            <h4 className="font-bold text-xs text-slate-400 uppercase tracking-wider">AI Executive Insights</h4>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium bg-white/80 p-4 rounded-2xl border border-slate-200/60">
+              {analysis.marketAnalysis}
+            </p>
+          </div>
+
+          <div className="text-[11px] text-slate-400 italic text-center pt-2">
+            {analysis.disclaimer}
           </div>
         </div>
       )}

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { listingsApi, aiApi } from '../../services/api';
 import Navbar from '../../components/Navbar';
 import { DetailSkeleton } from '../../components/SkeletonLoader';
+import PageBackground from '../../components/ui/PageBackground';
 import { useAuth } from '../../context/AuthContext';
 import {
   MapPin,
@@ -18,9 +19,7 @@ import {
   ChevronRight,
   Trash2,
   X,
-  Maximize,
-  CheckCircle2,
-  DollarSign
+  Maximize
 } from 'lucide-react';
 
 const PropertyDetail = () => {
@@ -146,25 +145,25 @@ const PropertyDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <PageBackground variant="default">
         <Navbar />
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <DetailSkeleton />
         </div>
-      </div>
+      </PageBackground>
     );
   }
 
   if (error || !listing) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <PageBackground variant="default">
         <Navbar />
         <div className="mx-auto max-w-xl py-24 text-center space-y-4">
           <AlertTriangle className="mx-auto h-12 w-12 text-rose-500" />
           <h2 className="text-xl font-bold text-slate-900">{error || 'Property not found'}</h2>
           <Link to="/properties" className="btn-primary py-2 px-4 text-xs">Back to Marketplace</Link>
         </div>
-      </div>
+      </PageBackground>
     );
   }
 
@@ -174,7 +173,7 @@ const PropertyDetail = () => {
     : ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80'];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <PageBackground variant="default">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
@@ -190,7 +189,7 @@ const PropertyDetail = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">{listing.name}</h1>
-            <p className="flex items-center text-xs sm:text-sm text-slate-500 mt-2">
+            <p className="flex items-center text-xs sm:text-sm text-slate-500 mt-2 font-medium">
               <MapPin className="mr-1.5 h-4 w-4 text-slate-400 shrink-0" />
               {listing.address}
             </p>
@@ -226,7 +225,7 @@ const PropertyDetail = () => {
           
           {/* Gallery View (Left 2/3) */}
           <div className="lg:col-span-2 space-y-3">
-            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 shadow-soft">
+            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden bg-slate-900 border border-white/60 shadow-soft">
               <img
                 src={imageUrls[activeImageIdx]}
                 alt="Property view"
@@ -284,7 +283,7 @@ const PropertyDetail = () => {
           </div>
 
           {/* Sticky Valuation Sidebar (Right 1/3) */}
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-soft flex flex-col justify-between h-fit space-y-6">
+          <div className="rounded-3xl glass-card p-6 shadow-soft flex flex-col justify-between h-fit space-y-6">
             <div className="space-y-6">
               <div>
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Valuation</span>
@@ -296,8 +295,8 @@ const PropertyDetail = () => {
               </div>
 
               {/* Specs Grid */}
-              <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 text-xs">
-                <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
+              <div className="grid grid-cols-2 gap-3 border-t border-slate-200/60 pt-6 text-xs">
+                <div className="rounded-2xl bg-white/80 p-3 space-y-1 border border-slate-100">
                   <span className="text-slate-400 font-medium block">Bedrooms</span>
                   <span className="font-bold text-slate-800 text-sm flex items-center">
                     <BedDouble className="mr-1.5 h-4 w-4 text-slate-400" />
@@ -305,7 +304,7 @@ const PropertyDetail = () => {
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
+                <div className="rounded-2xl bg-white/80 p-3 space-y-1 border border-slate-100">
                   <span className="text-slate-400 font-medium block">Bathrooms</span>
                   <span className="font-bold text-slate-800 text-sm flex items-center">
                     <Bath className="mr-1.5 h-4 w-4 text-slate-400" />
@@ -313,7 +312,7 @@ const PropertyDetail = () => {
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
+                <div className="rounded-2xl bg-white/80 p-3 space-y-1 border border-slate-100">
                   <span className="text-slate-400 font-medium block">Square Feet</span>
                   <span className="font-bold text-slate-800 text-sm flex items-center">
                     <Maximize2 className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
@@ -321,7 +320,7 @@ const PropertyDetail = () => {
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
+                <div className="rounded-2xl bg-white/80 p-3 space-y-1 border border-slate-100">
                   <span className="text-slate-400 font-medium block">Furnishing</span>
                   <span className="font-bold text-slate-800 text-sm block">
                     {listing.furnished ? 'Furnished' : 'Unfurnished'}
@@ -330,7 +329,7 @@ const PropertyDetail = () => {
               </div>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-slate-100">
+            <div className="space-y-3 pt-4 border-t border-slate-200/60">
               <Link
                 to={`/dashboard/ai-assistant?id=${listing.id}`}
                 className="btn-primary w-full py-3 text-xs font-bold"
@@ -345,20 +344,20 @@ const PropertyDetail = () => {
         {/* Detailed Specs, Description, and AI Workbench */}
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-8">
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-soft space-y-4">
+            <div className="rounded-3xl glass-card p-6 shadow-soft space-y-4">
               <h3 className="text-lg font-bold text-slate-900">Property Overview & Features</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line font-medium">
                 {listing.description || 'No description provided for this listing.'}
               </p>
             </div>
 
             {listing.documentText && (
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-soft space-y-4">
+              <div className="rounded-3xl glass-card p-6 shadow-soft space-y-4">
                 <h3 className="text-lg font-bold text-slate-900 flex items-center">
                   <FileText className="mr-2 h-5 w-5 text-slate-400" />
                   Legal Contract & Deed Document Text
                 </h3>
-                <pre className="rounded-2xl bg-slate-50 p-4 font-mono text-xs text-slate-600 overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto border border-slate-200/60">
+                <pre className="rounded-2xl bg-white/90 p-4 font-mono text-xs text-slate-600 overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto border border-slate-200/80">
                   {listing.documentText}
                 </pre>
               </div>
@@ -373,20 +372,20 @@ const PropertyDetail = () => {
             </h3>
 
             {/* Description Gen */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-4">
+            <div className="rounded-2xl glass-card p-5 shadow-soft space-y-4">
               <h4 className="font-bold text-xs text-slate-400 uppercase tracking-wider">AI Marketing Writer</h4>
               <p className="text-xs text-slate-500">Auto-generate attractive sales description copy.</p>
               <button
                 type="button"
                 onClick={runAiDescription}
                 disabled={aiLoading.desc}
-                className="w-full rounded-xl border border-primary-200 bg-primary-50 py-2.5 text-xs font-bold text-primary-700 hover:bg-primary-100 transition disabled:opacity-50"
+                className="w-full rounded-xl border border-primary-200 bg-primary-50/80 py-2.5 text-xs font-bold text-primary-700 hover:bg-primary-100 transition disabled:opacity-50"
               >
                 {aiLoading.desc ? 'Generating...' : 'Generate Description Copy'}
               </button>
 
               {descriptionAi && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
                   <h5 className="text-xs font-bold text-emerald-900">Title: {descriptionAi.suggestedTitle}</h5>
                   <p className="text-xs text-slate-600 leading-relaxed">{descriptionAi.generatedDescription}</p>
                   {isOwner && (
@@ -403,7 +402,7 @@ const PropertyDetail = () => {
             </div>
 
             {/* Investment Form */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft space-y-4">
+            <div className="rounded-2xl glass-card p-5 shadow-soft space-y-4">
               <h4 className="font-bold text-xs text-slate-400 uppercase tracking-wider">AI Investment Calculator</h4>
               <div className="grid gap-3 grid-cols-2">
                 <div>
@@ -412,7 +411,7 @@ const PropertyDetail = () => {
                     type="number"
                     value={rent}
                     onChange={(e) => setRent(e.target.value)}
-                    className="w-full mt-1 rounded-lg border border-slate-250 py-1.5 px-3 text-xs outline-none focus:border-primary-500"
+                    className="w-full mt-1 rounded-lg border border-slate-250/80 bg-white/90 py-1.5 px-3 text-xs outline-none focus:border-primary-500"
                   />
                 </div>
                 <div>
@@ -421,7 +420,7 @@ const PropertyDetail = () => {
                     type="number"
                     value={expenses}
                     onChange={(e) => setExpenses(e.target.value)}
-                    className="w-full mt-1 rounded-lg border border-slate-250 py-1.5 px-3 text-xs outline-none focus:border-primary-500"
+                    className="w-full mt-1 rounded-lg border border-slate-250/80 bg-white/90 py-1.5 px-3 text-xs outline-none focus:border-primary-500"
                   />
                 </div>
               </div>
@@ -436,7 +435,7 @@ const PropertyDetail = () => {
               </button>
 
               {investmentAi && (
-                <div className="rounded-xl border border-indigo-150 bg-indigo-50/40 p-4 space-y-2 text-xs">
+                <div className="rounded-xl border border-indigo-150 bg-indigo-50/60 p-4 space-y-2 text-xs">
                   <div className="flex justify-between font-medium">
                     <span className="text-slate-500">Rental Yield:</span>
                     <span className="font-bold text-slate-800">{investmentAi.rentalYield}%</span>
@@ -445,7 +444,7 @@ const PropertyDetail = () => {
                     <span className="text-slate-500">Estimated ROI:</span>
                     <span className="font-bold text-slate-800">{investmentAi.estimatedRoi}%</span>
                   </div>
-                  <div className="flex justify-between font-bold pt-1.5 border-t border-slate-200">
+                  <div className="flex justify-between font-bold pt-1.5 border-t border-slate-200/60">
                     <span className="text-slate-500">Rating:</span>
                     <span className="text-emerald-700">{investmentAi.investmentRating}</span>
                   </div>
@@ -477,7 +476,7 @@ const PropertyDetail = () => {
           />
         </div>
       )}
-    </div>
+    </PageBackground>
   );
 };
 

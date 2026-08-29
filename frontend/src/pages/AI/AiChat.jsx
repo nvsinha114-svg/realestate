@@ -1,221 +1,138 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { listingsApi, aiApi } from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
-import { MessageSquare, Send, Sparkles, User, Building, HelpCircle } from 'lucide-react';
+import { aiApi } from '../../services/api';
+import { MessageSquare, Sparkles, Send, User, Bot, Loader2 } from 'lucide-react';
 
 const AiChat = () => {
-  const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const preselectedId = searchParams.get('id');
+  const propertyId = searchParams.get('id');
 
-  const [listings, setListings] = useState([]);
-  const [selectedId, setSelectedId] = useState('');
-  
   const [messages, setMessages] = useState([
     {
-      sender: 'ai',
-      text: `Hello ${user?.username || 'there'}! I am your AuraReal AI assistant. How can I help you analyze property yields or documents today?`
-    }
+      sender: 'bot',
+      text: propertyId
+        ? `Hello! I am your AuraReal AI Copilot. I see you are inquiring about property ID #${propertyId}. How can I assist with valuation, ROI, or document queries?`
+        : 'Hello! I am your AuraReal AI Copilot. Ask me anything about real estate market yields, legal deed checks, or listing advice!',
+    },
   ]);
-  const [inputMessage, setInputMessage] = useState('');
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  
-  const chatEndRef = useRef(null);
+
+  const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    const fetchListings = async () => {
-      try {
-        const data = await listingsApi.getAll();
-        const list = Array.isArray(data) ? data : (data.listings || []);
-        setListings(list);
-        if (preselectedId) {
-          setSelectedId(preselectedId);
-        } else if (list.length > 0) {
-          setSelectedId(list[0].id.toString());
-        }
-      } catch (e) {
-        console.error('Error fetching listings', e);
-      }
-    };
-    fetchListings();
-  }, [preselectedId]);
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  const handleSend = async (e) => {
+    e.preventDefault();
+    if (!input.trim() || loading) return;
 
-  const handleSendMessage = async (textToSend) => {
-    const messageText = textToSend || inputMessage;
-    if (!messageText.trim()) return;
-
-    // Add user message to state
-    const userMsg = { sender: 'user', text: messageText };
-    setMessages(prev => [...prev, userMsg]);
-    setInputMessage('');
+    const userMsg = input;
+    setInput('');
+    setMessages((prev) => [...prev, { sender: 'user', text: userMsg }]);
     setLoading(true);
 
     try {
-      const payload = {
-        message: messageText,
-        contextListingIds: selectedId ? [parseInt(selectedId)] : []
-      };
-
-      const response = await aiApi.chat(payload);
-      
-      const aiMsg = {
-        sender: 'ai',
-        text: response.response || response,
-        suggestedActions: response.suggestedActions || []
-      };
-
-      setMessages(prev => [...prev, aiMsg]);
+      const response = await aiApi.chat({ prompt: userMsg });
+      const botReply = response.reply || response.response || 'I have analyzed your query based on current marketplace data.';
+      setMessages((prev) => [...prev, { sender: 'bot', text: botReply }]);
     } catch (err) {
-      setMessages(prev => [...prev, {
-        sender: 'ai',
-        text: 'Error contacting AI assistant: ' + err.message
-      }]);
+      setMessages((prev) => [
+        ...prev,
+        { sender: 'bot', text: 'Apologies, I encountered an issue connecting to the AI service: ' + err.message },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
-  const suggestedQuestions = [
-    "Which property has the best rental yield?",
-    "Explain the investment risks of this property.",
-    "Is this property fully furnished?",
-    "Should I buy or rent this property?"
-  ];
-
   return (
-    <div className="h-[calc(100vh-10rem)] flex flex-col border border-gray-150 rounded-3xl bg-white shadow-sm overflow-hidden animate-fade-in">
-      {/* Chat header */}
-      <div className="border-b border-gray-100 p-4 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-100 text-primary-600">
-            <MessageSquare className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="font-bold text-gray-900 text-sm">AI Real Estate Co-pilot</h3>
-            <p className="text-[10px] text-gray-400">Contextual property advice workspace</p>
-          </div>
+    <div className="mx-auto max-w-4xl space-y-6 animate-fadeIn">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center">
+            <MessageSquare className="mr-3 h-7 w-7 text-primary-600" />
+            AI Real Estate Copilot
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+            Interactive real estate assistant for valuation advice, ROI formulas, and contract questions.
+          </p>
         </div>
 
-        {/* Property Context selector */}
-        <div className="flex items-center space-x-2 shrink-0">
-          <span className="text-[11px] font-semibold text-gray-500 flex items-center">
-            <Building className="mr-1 h-3.5 w-3.5" /> Context Listing:
-          </span>
-          <select
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="rounded-lg border border-gray-250 py-1.5 px-3 text-xs font-semibold text-gray-700 outline-none"
-          >
-            <option value="">-- No Context --</option>
-            {listings.map(l => (
-              <option key={l.id} value={l.id}>{l.name}</option>
-            ))}
-          </select>
-        </div>
+        <span className="hidden sm:inline-flex items-center space-x-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700 border border-primary-100">
+          <Sparkles className="h-3.5 w-3.5 text-primary-500" />
+          <span>Active Session</span>
+        </span>
       </div>
 
-      {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/20">
-        {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}
-          >
-            <div className={`flex gap-3 max-w-[85%] ${msg.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-              {/* Avatar icon */}
-              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                msg.sender === 'user' 
-                  ? 'bg-primary-600 text-white' 
-                  : 'bg-white border border-gray-200 text-indigo-600 shadow-sm'
-              }`}>
-                {msg.sender === 'user' ? <User className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-              </div>
-
-              {/* Message text */}
-              <div className="space-y-3">
-                <div className={`rounded-2xl px-4 py-2.5 text-xs md:text-sm leading-relaxed ${
-                  msg.sender === 'user'
-                    ? 'bg-primary-600 text-white shadow-md shadow-primary-50'
-                    : 'bg-white border border-gray-150 text-gray-700 shadow-sm'
-                }`}>
-                  <p className="whitespace-pre-line">{msg.text}</p>
-                </div>
-
-                {/* Suggested actions list */}
-                {msg.suggestedActions && msg.suggestedActions.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {msg.suggestedActions.map((act, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleSendMessage(act)}
-                        className="rounded-full border border-primary-200 bg-primary-50/30 px-3 py-1 text-[10px] font-semibold text-primary-600 hover:bg-primary-50 transition"
-                      >
-                        {act}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-        {loading && (
-          <div className="flex justify-start">
-            <div className="flex gap-3 items-center">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-gray-200 text-indigo-600 shadow-sm">
-                <Sparkles className="h-4 w-4 animate-spin text-primary-500" />
-              </div>
-              <div className="flex space-x-1">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.3s]"></span>
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.15s]"></span>
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400"></span>
-              </div>
-            </div>
-          </div>
-        )}
-        <div ref={chatEndRef} />
-      </div>
-
-      {/* Suggested Questions quick panel */}
-      {messages.length === 1 && (
-        <div className="px-4 py-3 border-t border-gray-100 flex flex-wrap gap-2 bg-slate-50/20">
-          {suggestedQuestions.map((q, idx) => (
-            <button
+      {/* Chat Container */}
+      <div className="rounded-3xl glass-card shadow-soft overflow-hidden flex flex-col h-[600px] border border-white/70">
+        
+        {/* Messages Scroll Area */}
+        <div className="flex-1 p-6 overflow-y-auto space-y-4">
+          {messages.map((msg, idx) => (
+            <div
               key={idx}
-              onClick={() => handleSendMessage(q)}
-              className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition font-medium"
+              className={`flex items-start space-x-3 max-w-[85%] ${
+                msg.sender === 'user' ? 'ml-auto flex-row-reverse space-x-reverse' : ''
+              }`}
             >
-              <HelpCircle className="mr-1 h-3.5 w-3.5 text-gray-400" />
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
+              <div
+                className={`flex h-9 w-9 items-center justify-center rounded-2xl shrink-0 shadow-xs ${
+                  msg.sender === 'user'
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-primary-600 text-white'
+                }`}
+              >
+                {msg.sender === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+              </div>
 
-      {/* Input panel */}
-      <div className="border-t border-gray-100 p-4 bg-white">
-        <div className="flex items-center space-x-2">
+              <div
+                className={`rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
+                  msg.sender === 'user'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-white/90 text-slate-800 border border-slate-200/80 shadow-xs'
+                }`}
+              >
+                {msg.text}
+              </div>
+            </div>
+          ))}
+
+          {loading && (
+            <div className="flex items-center space-x-3 max-w-[85%]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary-600 text-white shrink-0 shadow-xs">
+                <Bot className="h-4 w-4" />
+              </div>
+              <div className="rounded-2xl bg-white/90 p-4 border border-slate-200/80 shadow-xs text-xs text-slate-500 flex items-center space-x-2">
+                <Loader2 className="h-4 w-4 animate-spin text-primary-600" />
+                <span>Copilot is formulating response...</span>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input Bar */}
+        <form onSubmit={handleSend} className="p-4 bg-white/60 border-t border-slate-200/60 flex gap-3">
           <input
             type="text"
-            value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Type your real estate question here..."
-            className="flex-1 rounded-xl border border-gray-200 py-3 px-4 text-sm outline-none focus:border-primary-500"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask anything about rental yields, document risk, or market price..."
+            className="flex-1 rounded-2xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
           />
           <button
-            onClick={() => handleSendMessage()}
-            disabled={loading || !inputMessage.trim()}
-            className="rounded-xl bg-primary-600 p-3 text-white shadow-md shadow-primary-50 hover:bg-primary-700 disabled:opacity-50 transition shrink-0"
+            type="submit"
+            disabled={loading || !input.trim()}
+            className="btn-primary py-3 px-5 text-xs font-bold rounded-2xl shadow-md"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-4 w-4" />
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

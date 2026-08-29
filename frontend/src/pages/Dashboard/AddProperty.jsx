@@ -116,13 +116,13 @@ const AddProperty = () => {
     <div className="mx-auto max-w-4xl space-y-8 animate-fadeIn">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">List New Property</h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+        <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
           Add property details, upload photos, and include legal documents for AI validation.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -131,8 +131,8 @@ const AddProperty = () => {
       <form onSubmit={handleSubmit} className="space-y-8">
         
         {/* Core Attributes */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-100 pb-3 flex items-center">
+        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
+          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
             <PlusCircle className="mr-2 h-5 w-5 text-primary-500" />
             Property Specifications
           </h2>
@@ -146,7 +146,7 @@ const AddProperty = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Modern Penthouse with Skyline View"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -158,7 +158,7 @@ const AddProperty = () => {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="e.g. 100 Ocean Drive, Miami, FL"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -171,7 +171,7 @@ const AddProperty = () => {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="e.g. 350000"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -184,7 +184,7 @@ const AddProperty = () => {
                 value={squareFootage}
                 onChange={(e) => setSquareFootage(e.target.value)}
                 placeholder="e.g. 1500"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -197,7 +197,7 @@ const AddProperty = () => {
                 value={bedrooms}
                 onChange={(e) => setBedrooms(e.target.value)}
                 placeholder="e.g. 3"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -210,7 +210,7 @@ const AddProperty = () => {
                 value={bathrooms}
                 onChange={(e) => setBathrooms(e.target.value)}
                 placeholder="e.g. 2"
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
               />
             </div>
 
@@ -243,21 +243,21 @@ const AddProperty = () => {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Enter details about property highlights, amenities, condition..."
-                className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
+                className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
               />
             </div>
           </div>
         </div>
 
         {/* Media Upload */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-100 pb-3 flex items-center">
+        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
+          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
             <Image className="mr-2 h-5 w-5 text-primary-500" />
             Media Gallery Upload
           </h2>
 
           <div className="space-y-4">
-            <label className="flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-250 bg-slate-50/50 hover:bg-slate-50 hover:border-primary-500 transition">
+            <label className="flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 hover:bg-white hover:border-primary-500 transition">
               <div className="flex flex-col items-center space-y-2 text-center p-4">
                 <Upload className="h-7 w-7 text-slate-400" />
                 <span className="text-xs sm:text-sm font-semibold text-slate-700">Drag & drop photos or click to browse</span>
@@ -312,8 +312,8 @@ const AddProperty = () => {
         </div>
 
         {/* Legal Document */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-soft space-y-6">
-          <h2 className="font-bold text-base text-slate-900 border-b border-slate-100 pb-3 flex items-center">
+        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
+          <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
             <FileText className="mr-2 h-5 w-5 text-primary-500" />
             Legal Document Text (Optional)
           </h2>
@@ -328,7 +328,7 @@ const AddProperty = () => {
               value={documentText}
               onChange={(e) => setDocumentText(e.target.value)}
               placeholder="Paste contract terms, covenants, boundaries..."
-              className="w-full rounded-xl border border-slate-250 py-3 px-4 text-xs font-mono outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
+              className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs font-mono outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 resize-none"
             />
           </div>
         </div>

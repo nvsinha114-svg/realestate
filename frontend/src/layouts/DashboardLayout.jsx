@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
-import { Menu, X, Home, LogOut, Bell, Sparkles, LayoutDashboard, ChevronRight } from 'lucide-react';
+import PageBackground from '../components/ui/PageBackground';
+import { Menu, X, Home, LogOut, Bell, Sparkles } from 'lucide-react';
 
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
@@ -30,8 +31,10 @@ const DashboardLayout = () => {
     return 'Dashboard';
   };
 
+  const isAiPage = location.pathname.includes('/ai-') || location.pathname.includes('/investment-') || location.pathname.includes('/document-');
+
   return (
-    <div className="min-h-screen bg-slate-50/70">
+    <PageBackground variant={isAiPage ? 'ai' : 'default'}>
       {/* Top Header */}
       <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200/80 glass-nav px-4 shadow-soft sm:px-8">
         <div className="flex items-center space-x-4">
@@ -101,12 +104,12 @@ const DashboardLayout = () => {
           </div>
         )}
 
-        {/* Main Content Outlet */}
+        {/* Main Content Outlet Container */}
         <main className="flex-1 px-4 py-8 md:pl-72 md:pr-8">
           <Outlet />
         </main>
       </div>
-    </div>
+    </PageBackground>
   );
 };
 

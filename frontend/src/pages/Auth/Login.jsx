@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar';
 import OtpInput from '../../components/OtpInput';
+import PageBackground from '../../components/ui/PageBackground';
 import { maskEmail, formatAuthErrorMessage } from '../../utils/authHelpers';
 import {
   Lock,
@@ -123,17 +124,17 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+    <PageBackground variant="auth">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-4xl rounded-3xl border border-slate-200/80 bg-white shadow-soft-lg grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div className="w-full max-w-4xl rounded-3xl glass-card shadow-soft-lg grid grid-cols-1 lg:grid-cols-12 overflow-hidden border border-white/70">
           
           {/* Left Column: Form & OTP Controls */}
           <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
             
             {/* Step Progress Bar */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-200/60 pb-4">
               <div className="flex items-center space-x-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                   step === 'FORM' ? 'bg-primary-600 text-white' : 'bg-emerald-500 text-white'
@@ -183,7 +184,7 @@ const Login = () => {
                 </div>
 
                 {error && (
-                  <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+                  <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
                     <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
@@ -200,7 +201,7 @@ const Login = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full rounded-xl border border-slate-250 py-3 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                        className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 pl-10 pr-4 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
                       />
                     </div>
                   </div>
@@ -215,7 +216,7 @@ const Login = () => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full rounded-xl border border-slate-250 py-3 pl-10 pr-10 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                        className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 pl-10 pr-10 text-xs sm:text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
                       />
                       <button
                         type="button"
@@ -236,7 +237,7 @@ const Login = () => {
                     <select
                       value={selectedRole}
                       onChange={(e) => setSelectedRole(e.target.value)}
-                      className="w-full rounded-xl border border-primary-200 bg-white py-1.5 px-3 text-xs font-semibold text-slate-700 outline-none"
+                      className="w-full rounded-xl border border-primary-200 bg-white/90 py-1.5 px-3 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="USER">Standard User (Owner/Seller)</option>
                       <option value="REGISTRAR">Registrar (Verification Officer)</option>
@@ -287,14 +288,14 @@ const Login = () => {
                 </div>
 
                 {infoMessage && !error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-sky-50 p-3 text-xs text-sky-700 border border-sky-200">
+                  <div className="flex items-start space-x-2 rounded-2xl bg-sky-50/90 p-3 text-xs text-sky-700 border border-sky-200">
                     <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{infoMessage}</span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-50 p-3 text-xs text-rose-600 border border-rose-200 animate-shake">
+                  <div className="flex items-start space-x-2 rounded-2xl bg-rose-50/90 p-3 text-xs text-rose-600 border border-rose-200 animate-shake">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
@@ -331,7 +332,7 @@ const Login = () => {
                   </button>
                 </form>
 
-                <div className="flex flex-col items-center space-y-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-col items-center space-y-2 border-t border-slate-200/60 pt-3">
                   {cooldown > 0 ? (
                     <p className="text-xs text-slate-500">
                       Didn't receive code?{' '}
@@ -418,7 +419,7 @@ const Login = () => {
 
         </div>
       </main>
-    </div>
+    </PageBackground>
   );
 };
 

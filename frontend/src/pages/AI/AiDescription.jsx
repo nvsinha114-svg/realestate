@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { listingsApi, aiApi } from '../../services/api';
-import { FilePlus, Sparkles, Clipboard, Check, RefreshCw } from 'lucide-react';
+import { FilePlus, Sparkles, Clipboard, Check, RefreshCw, Loader2, AlertCircle } from 'lucide-react';
 
 const AiDescription = () => {
   const [listings, setListings] = useState([]);
@@ -23,24 +23,27 @@ const AiDescription = () => {
           setSelectedId(list[0].id.toString());
         }
       } catch (e) {
-        setError('Error loading listings: ' + e.message);
+        setError('Error fetching listings: ' + e.message);
       }
     };
     fetchListings();
   }, []);
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (e) => {
+    e.preventDefault();
     if (!selectedId) return;
+
     setError('');
-    setResult(null);
     setLoading(true);
-    setCopied(false);
+    setResult(null);
     setApplied(false);
+    setCopied(false);
+
     try {
-      const data = await aiApi.generateDescription({ listingId: parseInt(selectedId) });
+      const data = await aiApi.generateDescription({ listingId: selectedId });
       setResult(data);
     } catch (err) {
-      setError(err.message || 'Error generating description');
+      setError(err.message || 'Description generation failed.');
     } finally {
       setLoading(false);
     }
@@ -48,114 +51,130 @@ const AiDescription = () => {
 
   const handleCopy = () => {
     if (!result) return;
-    navigator.clipboard.writeText(result.generatedDescription);
+    const fullText = `${result.suggestedTitle}\n\n${result.generatedDescription}`;
+    navigator.clipboard.writeText(fullText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleApply = async () => {
     if (!result || !selectedId) return;
-    setLoading(true);
     try {
-      await listingsApi.update(parseInt(selectedId), {
+      await listingsApi.update(selectedId, {
         name: result.suggestedTitle,
-        description: result.generatedDescription
+        description: result.generatedDescription,
       });
       setApplied(true);
-      // Refresh list to show updated name
-      const data = await listingsApi.getAll();
-      setListings(Array.isArray(data) ? data : (data.listings || []));
     } catch (err) {
-      setError('Apply failed: ' + err.message);
-    } finally {
-      setLoading(false);
+      alert('Failed to update listing: ' + err.message);
     }
   };
 
+  const selectedListing = listings.find((l) => l.id?.toString() === selectedId);
+
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="mx-auto max-w-4xl space-y-8 animate-fadeIn">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">AI Description Generator</h2>
-        <p className="text-gray-500 text-sm">Create professional, compelling real estate marketing copy and listings titles instantly.</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center">
+          <FilePlus className="mr-3 h-7 w-7 text-amber-500" />
+          AI Description Writer
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+          Auto-generate catchy property titles and sales copy with one click.
+        </p>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-200">
-          {error}
+        <div className="flex items-start space-x-2.5 rounded-2xl bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-600 border border-rose-200 animate-shake">
+          <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Selector Card */}
-      <div className="rounded-3xl border border-gray-150 bg-white p-6 shadow-sm space-y-6">
-        <div className="max-w-xl space-y-1.5">
-          <label className="text-sm font-semibold text-gray-700">Select Listing for description update</label>
-          <select
-            value={selectedId}
-            onChange={(e) => { setSelectedId(e.target.value); setResult(null); setApplied(false); }}
-            className="w-full rounded-xl border border-gray-250 py-3 px-4 text-sm outline-none font-semibold text-gray-700"
-          >
-            {listings.map(l => (
-              <option key={l.id} value={l.id}>{l.name} - ${l.price.toLocaleString()}</option>
-            ))}
-          </select>
-        </div>
+      {/* Select Form */}
+      <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6">
+        <h2 className="font-bold text-base text-slate-900 border-b border-slate-200/60 pb-3 flex items-center">
+          <Sparkles className="mr-2 h-5 w-5 text-amber-500" />
+          Select Target Property Listing
+        </h2>
 
-        <div className="flex justify-start">
+        <form onSubmit={handleGenerate} className="space-y-6">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Property</label>
+            <select
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-3 px-4 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-amber-500"
+            >
+              {listings.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name} ({l.address})
+                </option>
+              ))}
+            </select>
+          </div>
+
           <button
-            onClick={handleGenerate}
+            type="submit"
             disabled={loading || !selectedId}
-            className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-md shadow-primary-200 hover:bg-primary-700 disabled:opacity-50 transition"
+            className="btn-primary w-full py-3.5 text-xs sm:text-sm font-bold shadow-md shadow-amber-200 bg-amber-500 hover:bg-amber-600"
           >
-            {loading ? 'Creating Copy...' : 'Generate Marketing Copy'}
-            <Sparkles className="ml-2 h-4 w-4" />
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Writing Marketing Description Copy...
+              </>
+            ) : (
+              <>
+                Generate Marketing Copy
+                <Sparkles className="ml-2 h-4 w-4" />
+              </>
+            )}
           </button>
-        </div>
+        </form>
       </div>
 
-      {/* Generated Output */}
+      {/* Result Card */}
       {result && (
-        <div className="rounded-3xl border border-gray-150 bg-white p-6 shadow-sm space-y-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-50 pb-4">
-            <div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Suggested Title</span>
-              <h3 className="text-xl font-bold text-gray-900 mt-1">{result.suggestedTitle}</h3>
-            </div>
-            <div className="flex items-center gap-2">
+        <div className="rounded-3xl glass-card p-6 sm:p-8 shadow-soft space-y-6 border border-amber-200/80 animate-slideUp">
+          <div className="flex items-center justify-between border-b border-slate-200/60 pb-3">
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full uppercase tracking-wider">
+              AI Output Ready
+            </span>
+
+            <div className="flex space-x-2">
               <button
+                type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-sm transition"
+                className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
               >
-                {copied ? <Check className="mr-1.5 h-4 w-4 text-emerald-500" /> : <Clipboard className="mr-1.5 h-4 w-4 text-gray-400" />}
-                {copied ? 'Copied!' : 'Copy to Clipboard'}
+                {copied ? <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> : <Clipboard className="mr-1 h-3.5 w-3.5 text-slate-500" />}
+                {copied ? 'Copied' : 'Copy'}
               </button>
+
               <button
+                type="button"
                 onClick={handleApply}
-                disabled={loading || applied}
-                className="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-50"
+                disabled={applied}
+                className="inline-flex items-center rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-amber-600 transition disabled:opacity-50"
               >
-                {applied ? <Check className="mr-1.5 h-4 w-4" /> : null}
-                {applied ? 'Applied to Listing!' : 'Apply to Listing'}
+                {applied ? <Check className="mr-1 h-3.5 w-3.5" /> : <RefreshCw className="mr-1 h-3.5 w-3.5" />}
+                {applied ? 'Applied to Property' : 'Apply To Listing'}
               </button>
             </div>
           </div>
 
           <div className="space-y-4">
             <div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Description Body</span>
-              <p className="text-sm text-gray-600 leading-relaxed mt-1.5 whitespace-pre-line bg-slate-50 p-5 rounded-2xl border border-gray-100">
-                {result.generatedDescription}
-              </p>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Suggested Catchy Title</span>
+              <h3 className="text-xl font-extrabold text-slate-900 mt-1">{result.suggestedTitle}</h3>
             </div>
 
             <div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Highlighted Features</span>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {result.highlightFeatures?.map((feat, i) => (
-                  <span key={i} className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600 border border-primary-100">
-                    {feat}
-                  </span>
-                ))}
-              </div>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Marketing Description</span>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium bg-white/80 p-4 rounded-2xl border border-slate-200/60 mt-1">
+                {result.generatedDescription}
+              </p>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import PropertyCard from '../../components/PropertyCard';
 import { PropertyCardSkeleton } from '../../components/SkeletonLoader';
+import PageBackground from '../../components/ui/PageBackground';
 import { listingsApi } from '../../services/api';
 import {
   Sparkles,
@@ -17,9 +18,7 @@ import {
   DollarSign,
   ChevronRight,
   CheckCircle2,
-  Home,
-  SlidersHorizontal,
-  ArrowUpRight
+  Home
 } from 'lucide-react';
 
 const Landing = () => {
@@ -58,22 +57,17 @@ const Landing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+    <PageBackground variant="default">
       <Navbar />
 
       {/* 1. HERO SECTION WITH /real_estate.jpg & 3 FLOATING GLASS CARDS */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50/60 to-slate-100/90 py-16 sm:py-24 lg:py-28 bg-grid-pattern">
-        
-        {/* Blurred gradient orbs in background */}
-        <div className="absolute top-12 left-1/4 -translate-x-1/2 w-[600px] h-[300px] bg-primary-200/35 blur-[120px] rounded-full pointer-events-none -z-10" />
-        <div className="absolute top-20 right-1/4 translate-x-1/2 w-[500px] h-[300px] bg-indigo-200/30 blur-[120px] rounded-full pointer-events-none -z-10" />
-
+      <section className="relative overflow-hidden py-16 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             
             {/* Left Column: Hero Copy & Search Bar */}
             <div className="lg:col-span-6 space-y-8 text-center lg:text-left">
-              <div className="inline-flex items-center space-x-2 rounded-full bg-primary-50 px-4 py-1.5 text-xs sm:text-sm font-bold text-primary-700 border border-primary-100 shadow-xs animate-fadeIn">
+              <div className="inline-flex items-center space-x-2 rounded-full glass-card px-4 py-1.5 text-xs sm:text-sm font-bold text-primary-700 shadow-xs animate-fadeIn">
                 <Sparkles className="h-4 w-4 text-primary-500" />
                 <span>Next-Gen PropTech AI Marketplace</span>
               </div>
@@ -85,7 +79,7 @@ const Landing = () => {
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
                 Discover verified real estate, calculate rental ROI deterministically, and scan deed legal risk with AI intelligence.
               </p>
 
@@ -101,10 +95,10 @@ const Landing = () => {
               </div>
 
               {/* Interactive Search Panel */}
-              <div className="mt-8 rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-soft-lg backdrop-blur-md">
+              <div className="mt-8 rounded-3xl glass-card p-4 shadow-soft-lg">
                 
                 {/* Segmented Buy / Rent Switcher */}
-                <div className="flex space-x-2 mb-3 border-b border-slate-100 pb-3 px-1">
+                <div className="flex space-x-2 mb-3 border-b border-slate-200/60 pb-3 px-1">
                   <button
                     type="button"
                     onClick={() => setListingType('BUY')}
@@ -138,7 +132,7 @@ const Landing = () => {
                       placeholder="Location, neighborhood..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-xs sm:text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                      className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 pl-10 pr-3 text-xs sm:text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
                     />
                   </div>
 
@@ -148,7 +142,7 @@ const Landing = () => {
                     <select
                       value={propertyType}
                       onChange={(e) => setPropertyType(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-xs sm:text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                      className="w-full rounded-xl border border-slate-250/80 bg-white/90 py-2.5 pl-10 pr-3 text-xs sm:text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
                     >
                       <option value="">Any Type</option>
                       <option value="apartment">Apartment / Villa</option>
@@ -173,7 +167,7 @@ const Landing = () => {
               <div className="relative group mx-auto max-w-lg lg:max-w-none">
                 
                 {/* Hero Image Container referencing /real_estate.jpg */}
-                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-soft-lg border border-slate-200/80 bg-slate-900">
+                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-soft-lg border border-white/60 bg-slate-900">
                   <img
                     src="/real_estate.jpg"
                     alt="Real Estate Platform Hero"
@@ -182,8 +176,8 @@ const Landing = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-black/10 pointer-events-none" />
                 </div>
 
-                {/* FLOATING CARD 1: AI Valuation Card (Top-Left) */}
-                <div className="absolute -top-5 -left-4 sm:-left-6 rounded-2xl glass-card p-3.5 shadow-soft-lg animate-floatGentle max-w-[200px] border border-white/80">
+                {/* FLOATING CARD 1: AI Valuation Card */}
+                <div className="absolute -top-5 -left-4 sm:-left-6 rounded-2xl glass-card p-3.5 shadow-soft-lg animate-floatGentle max-w-[200px]">
                   <div className="flex items-center space-x-2 mb-1">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-100 text-primary-600">
                       <Sparkles className="h-4 w-4" />
@@ -196,8 +190,8 @@ const Landing = () => {
                   </div>
                 </div>
 
-                {/* FLOATING CARD 2: Verified Property Card (Bottom-Right) */}
-                <div className="absolute -bottom-6 -right-4 sm:-right-6 rounded-2xl glass-card p-3.5 shadow-soft-lg animate-floatGentle-delay max-w-[210px] border border-white/80">
+                {/* FLOATING CARD 2: Verified Property Card */}
+                <div className="absolute -bottom-6 -right-4 sm:-right-6 rounded-2xl glass-card p-3.5 shadow-soft-lg animate-floatGentle-delay max-w-[210px]">
                   <div className="flex items-center space-x-2">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
                       <CheckCircle2 className="h-4 w-4" />
@@ -209,8 +203,8 @@ const Landing = () => {
                   </div>
                 </div>
 
-                {/* FLOATING CARD 3: Market Insight Card (Middle-Right) */}
-                <div className="hidden sm:block absolute top-1/2 -right-8 -translate-y-1/2 rounded-2xl glass-card p-3 shadow-soft-lg animate-floatGentle max-w-[170px] border border-white/80">
+                {/* FLOATING CARD 3: Market Insight Card */}
+                <div className="hidden sm:block absolute top-1/2 -right-8 -translate-y-1/2 rounded-2xl glass-card p-3 shadow-soft-lg animate-floatGentle max-w-[170px]">
                   <span className="text-[10px] font-semibold text-slate-400 block">Market Demand</span>
                   <div className="flex items-center justify-between mt-0.5">
                     <span className="text-xs font-bold text-slate-900">High Growth</span>
@@ -226,7 +220,7 @@ const Landing = () => {
       </section>
 
       {/* 2. INTERACTIVE AI TOOLS SECTION */}
-      <section className="py-20 bg-white border-y border-slate-200/80">
+      <section className="py-20 border-y border-slate-200/60">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -239,7 +233,7 @@ const Landing = () => {
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* Tool 1 */}
-            <div className="group rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-primary-300 transition-all duration-300">
+            <div className="group rounded-2xl glass-card p-6 space-y-4 hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-primary-300 transition-all duration-300">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-md shadow-primary-200 group-hover:scale-110 transition-transform">
                 <TrendingUp className="h-6 w-6" />
               </div>
@@ -254,7 +248,7 @@ const Landing = () => {
             </div>
 
             {/* Tool 2 */}
-            <div className="group rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-indigo-300 transition-all duration-300">
+            <div className="group rounded-2xl glass-card p-6 space-y-4 hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-indigo-300 transition-all duration-300">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200 group-hover:scale-110 transition-transform">
                 <FileSpreadsheet className="h-6 w-6" />
               </div>
@@ -269,7 +263,7 @@ const Landing = () => {
             </div>
 
             {/* Tool 3 */}
-            <div className="group rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-emerald-300 transition-all duration-300">
+            <div className="group rounded-2xl glass-card p-6 space-y-4 hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-emerald-300 transition-all duration-300">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-200 group-hover:scale-110 transition-transform">
                 <Layers className="h-6 w-6" />
               </div>
@@ -284,7 +278,7 @@ const Landing = () => {
             </div>
 
             {/* Tool 4 */}
-            <div className="group rounded-2xl border border-slate-200/80 bg-slate-50/50 p-6 space-y-4 hover:bg-white hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-amber-300 transition-all duration-300">
+            <div className="group rounded-2xl glass-card p-6 space-y-4 hover:-translate-y-1.5 hover:shadow-soft-lg hover:border-amber-300 transition-all duration-300">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-200 group-hover:scale-110 transition-transform">
                 <Sparkles className="h-6 w-6" />
               </div>
@@ -302,7 +296,7 @@ const Landing = () => {
       </section>
 
       {/* 3. FEATURED PROPERTY LISTINGS */}
-      <section className="py-20 bg-slate-50">
+      <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-10">
             <div>
@@ -325,7 +319,7 @@ const Landing = () => {
               ))}
             </div>
           ) : latestListings.length === 0 ? (
-            <div className="text-center py-16 rounded-3xl border border-dashed border-slate-250 bg-white">
+            <div className="text-center py-16 rounded-3xl glass-card border border-dashed border-slate-300">
               <Building className="mx-auto h-10 w-10 text-slate-400 mb-2" />
               <p className="text-slate-500 text-sm font-medium">No properties listed yet.</p>
               <Link to="/login" className="mt-3 inline-flex items-center text-xs font-bold text-primary-600 hover:underline">
@@ -357,7 +351,7 @@ const Landing = () => {
       </section>
 
       {/* 5. FOOTER */}
-      <footer className="border-t border-slate-200 bg-white py-10">
+      <footer className="border-t border-slate-200/80 glass-nav py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-4 md:space-y-0">
           <div className="flex items-center space-x-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-600 text-white">
@@ -374,7 +368,7 @@ const Landing = () => {
           </div>
         </div>
       </footer>
-    </div>
+    </PageBackground>
   );
 };
 
